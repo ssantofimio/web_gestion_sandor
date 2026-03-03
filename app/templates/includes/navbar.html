@@ -1,0 +1,271 @@
+<div class="sticky-top">
+    <!-- Top Bar: Logo and User -->
+    <header class="navbar navbar-expand-md d-print-none">
+        <div class="{% if settings.LAYOUT_FLUID %}container-fluid{% else %}container-xl{% endif %}">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar-menu"
+                aria-controls="navbar-menu" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <h1 class="navbar-brand navbar-brand-autodark d-none-navbar-horizontal pe-0 pe-md-3">
+                <a href="/">
+                    <img src="{% if settings.APP_LOGO %}/static/img/{{ settings.APP_LOGO }}{% else %}https://preview.tabler.io/static/logo.svg{% endif %}"
+                        width="110" height="32" alt="{{ settings.PROJECT_NAME }}" class="navbar-brand-image">
+                </a>
+            </h1>
+            <div class="navbar-nav flex-row order-md-last">
+                <div class="d-none d-md-flex me-3">
+                    <a href="?theme=dark" class="nav-link px-0 js-theme-dark-icon" title="Habilitar modo oscuro"
+                        data-bs-toggle="tooltip" data-bs-placement="bottom"
+                        onclick="localStorage.setItem('tablerTheme', 'dark')">
+                        <i class="ti ti-moon"></i>
+                    </a>
+                    <a href="?theme=light" class="nav-link px-0 js-theme-light-icon" title="Habilitar modo claro"
+                        data-bs-toggle="tooltip" data-bs-placement="bottom"
+                        onclick="localStorage.setItem('tablerTheme', 'light')">
+                        <i class="ti ti-sun"></i>
+                    </a>
+                </div>
+                <div class="nav-item dropdown">
+                    <a href="#" class="nav-link d-flex lh-1 text-reset p-0" data-bs-toggle="dropdown"
+                        aria-label="Abrir menú de usuario">
+                        {% if user and user.avatar %}
+                        <span class="avatar avatar-sm" style="background-image: url({{ user.avatar }})"></span>
+                        {% else %}
+                        <span class="avatar avatar-sm bg-primary-lt">
+                            {% set initial = 'U' %}
+                            {% if user %}
+                            {% if user.first_name and user.first_name|length > 0 %}
+                            {% set initial = user.first_name[0] %}
+                            {% elif user.username and user.username|length > 0 %}
+                            {% set initial = user.username[0] %}
+                            {% endif %}
+                            {% endif %}
+                            {{ initial | upper }}
+                        </span>
+                        {% endif %}
+                        <div class="d-none d-xl-block ps-2">
+                            <div>
+                                {% if user and user.first_name %}
+                                {{ user.first_name }} {{ user.last_name if user.last_name else '' }}
+                                {% elif user %}
+                                {{ user.username }}
+                                {% else %}
+                                Usuario
+                                {% endif %}
+                            </div>
+                            <div class="mt-1 small text-muted">
+                                {% if user and user.email %}
+                                {{ user.email }}
+                                {% elif user and user.is_staff %}
+                                Staff
+                                {% else %}
+                                Usuario Regular
+                                {% endif %}
+                            </div>
+                        </div>
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
+                        <a href="/logout" class="dropdown-item">Cerrar Sesión</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Bottom Bar: Navigation Menu -->
+    <header class="navbar-expand-md">
+        <div class="collapse navbar-collapse" id="navbar-menu">
+            <div class="navbar">
+                <div class="{% if settings.LAYOUT_FLUID %}container-fluid{% else %}container-xl{% endif %}">
+                    <ul class="navbar-nav">
+                        {% if request.state.permisos.dashboard and request.state.permisos.dashboard.ver %}
+                        <li class="nav-item {% if request.url.path == '/' %}active{% endif %}">
+                            <a class="nav-link" href="/">
+                                <span class="nav-link-icon d-md-none d-lg-inline-block"><i
+                                        class="ti ti-home"></i></span>
+                                <span class="nav-link-title">Inicio</span>
+                            </a>
+                        </li>
+                        {% endif %}
+
+                        {% if (request.state.permisos.empresas and request.state.permisos.empresas.ver) or
+                        (request.state.permisos.contratos and request.state.permisos.contratos.ver) or
+                        (request.state.permisos.departamentos and request.state.permisos.departamentos.ver) or
+                        (request.state.permisos.municipios and request.state.permisos.municipios.ver) or
+                        (request.state.permisos.config_db and request.state.permisos.config_db.ver) or
+                        (request.state.permisos.config_identidad and request.state.permisos.config_identidad.ver) or
+                        (request.state.permisos.usuarios and request.state.permisos.usuarios.ver) or
+                        (request.state.permisos.perfiles and request.state.permisos.perfiles.ver) %}
+                        <li
+                            class="nav-item dropdown {% if request.url.path.startswith('/empresas') %}active{% endif %}">
+                            <a class="nav-link dropdown-toggle" href="#navbar-config" data-bs-toggle="dropdown"
+                                data-bs-auto-close="outside" role="button" aria-expanded="false">
+                                <span class="nav-link-icon d-md-none d-lg-inline-block"><i
+                                        class="ti ti-settings"></i></span>
+                                <span class="nav-link-title">Configuración</span>
+                            </a>
+                            <div class="dropdown-menu">
+                                <div class="dropdown-menu-columns">
+                                    <div class="dropdown-menu-column">
+                                        {% if request.state.permisos.empresas and request.state.permisos.empresas.ver %}
+                                        <a class="dropdown-item" href="/empresas">
+                                            <i class="ti ti-building-community me-2"></i> Empresas
+                                        </a>
+                                        {% endif %}
+                                        {% if request.state.permisos.contratos and request.state.permisos.contratos.ver
+                                        %}
+                                        <a class="dropdown-item" href="/contratos">
+                                            <i class="ti ti-file-certificate me-2"></i> Contratos (Clientes)
+                                        </a>
+                                        {% endif %}
+                                        {% if request.state.permisos.municipios and
+                                        request.state.permisos.municipios.ver %}
+                                        <a class="dropdown-item"
+                                            href="/administracion/configuracion/estructura-geografica">
+                                            <i class="ti ti-map-2 me-2"></i> Estructura Geográfica
+                                        </a>
+                                        {% endif %}
+
+                                        {% if (request.state.permisos.config_db and
+                                        request.state.permisos.config_db.ver) or
+                                        (request.state.permisos.config_identidad and
+                                        request.state.permisos.config_identidad.ver) or
+                                        (request.state.permisos.usuarios and request.state.permisos.usuarios.ver) or
+                                        (request.state.permisos.perfiles and request.state.permisos.perfiles.ver) %}
+                                        <div class="dropdown-divider"></div>
+                                        {% endif %}
+
+                                        {% if request.state.permisos.config_db and request.state.permisos.config_db.ver
+                                        %}
+                                        <a class="dropdown-item" href="/administracion/configuracion/base-de-datos">
+                                            <i class="ti ti-database me-2"></i> Conexión Base de Datos
+                                        </a>
+                                        {% endif %}
+                                        {% if request.state.permisos.config_identidad and
+                                        request.state.permisos.config_identidad.ver %}
+                                        <a class="dropdown-item" href="/administracion/configuracion/identidad">
+                                            <i class="ti ti-palette me-2"></i> Identidad Visual
+                                        </a>
+                                        {% endif %}
+
+                                        {% if (request.state.permisos.usuarios and request.state.permisos.usuarios.ver)
+                                        or
+                                        (request.state.permisos.perfiles and request.state.permisos.perfiles.ver) %}
+                                        <div class="dropdown-divider"></div>
+                                        {% endif %}
+
+                                        {% if request.state.permisos.usuarios and request.state.permisos.usuarios.ver %}
+                                        <a class="dropdown-item" href="/administracion/usuarios">
+                                            <i class="ti ti-users me-2"></i> Gestión de Usuarios
+                                        </a>
+                                        {% endif %}
+                                        {% if request.state.permisos.perfiles and request.state.permisos.perfiles.ver %}
+                                        <a class="dropdown-item" href="/administracion/perfiles">
+                                            <i class="ti ti-lock-access me-2"></i> Gestión de Perfiles
+                                        </a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                        {% endif %}
+
+                        {% if (request.state.permisos.procesos and request.state.permisos.procesos.ver) or
+                        (request.state.permisos.requisiciones and request.state.permisos.requisiciones.ver) or
+                        (request.state.permisos.vacantes and request.state.permisos.vacantes.ver) or
+                        (request.state.permisos.candidatos and request.state.permisos.candidatos.ver) %}
+                        <li
+                            class="nav-item dropdown {% if request.url.path.startswith('/candidatos') %}active{% endif %}">
+                            <a class="nav-link dropdown-toggle" href="#navbar-gh" data-bs-toggle="dropdown"
+                                data-bs-auto-close="outside" role="button" aria-expanded="false">
+                                <span class="nav-link-icon d-md-none d-lg-inline-block"><i
+                                        class="ti ti-users"></i></span>
+                                <span class="nav-link-title">Gestión Humana</span>
+                            </a>
+                            <div class="dropdown-menu">
+                                <div class="dropdown-menu-columns">
+                                    <div class="dropdown-menu-column">
+                                        {% if request.state.permisos.procesos and request.state.permisos.procesos.ver %}
+                                        <a class="dropdown-item" href="/gestion_humana/procesos">
+                                            <i class="ti ti-refresh me-2"></i> Procesos
+                                        </a>
+                                        {% endif %}
+                                        {% if request.state.permisos.requisiciones and
+                                        request.state.permisos.requisiciones.ver %}
+                                        <a class="dropdown-item" href="/gestion_humana/requisiciones">
+                                            <i class="ti ti-clipboard-list me-2"></i> Requisición de Personal
+                                        </a>
+                                        {% endif %}
+                                        {% if request.state.permisos.vacantes and request.state.permisos.vacantes.ver %}
+                                        <a class="dropdown-item" href="/gestion_humana/vacantes">
+                                            <i class="ti ti-briefcase me-2"></i> Vacantes
+                                        </a>
+                                        {% endif %}
+                                        {% if request.state.permisos.candidatos and
+                                        request.state.permisos.candidatos.ver %}
+                                        <a class="dropdown-item" href="/candidatos">
+                                            <i class="ti ti-user-plus me-2"></i> Candidatos
+                                        </a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                        {% endif %}
+
+                        {% if (request.state.permisos.cargos and request.state.permisos.cargos.ver) or
+                        (request.state.permisos.riesgos_arl and request.state.permisos.riesgos_arl.ver) or
+                        (request.state.permisos.perfiles_laborales and request.state.permisos.perfiles_laborales.ver) or
+                        (request.state.permisos.localizaciones and request.state.permisos.localizaciones.ver) %}
+                        <li
+                            class="nav-item dropdown {% if request.url.path.startswith('/administracion') %}active{% endif %}">
+                            <a class="nav-link dropdown-toggle" href="#navbar-admin" data-bs-toggle="dropdown"
+                                data-bs-auto-close="outside" role="button" aria-expanded="false">
+                                <span class="nav-link-icon d-md-none d-lg-inline-block"><i
+                                        class="ti ti-briefcase"></i></span>
+                                <span class="nav-link-title">Administración</span>
+                            </a>
+                            <div class="dropdown-menu">
+                                <div class="dropdown-menu-columns">
+                                    <div class="dropdown-menu-column">
+                                        {% if request.state.permisos.cargos and request.state.permisos.cargos.ver %}
+                                        <a class="dropdown-item" href="/administracion/cargos">
+                                            <i class="ti ti-id me-2"></i> Cargos
+                                        </a>
+                                        {% endif %}
+                                        {% if request.state.permisos.riesgos_arl and
+                                        request.state.permisos.riesgos_arl.ver %}
+                                        <a class="dropdown-item" href="/administracion/riesgos_arl">
+                                            <i class="ti ti-shield-exclamation me-2"></i> Riesgos ARL
+                                        </a>
+                                        {% endif %}
+                                        {% if request.state.permisos.perfiles_laborales and
+                                        request.state.permisos.perfiles_laborales.ver %}
+                                        <a class="dropdown-item" href="/administracion/perfiles_laborales">
+                                            <i class="ti ti-certificate me-2"></i> Perfiles Laborales
+                                        </a>
+                                        {% endif %}
+                                        {% if request.state.permisos.localizaciones and
+                                        request.state.permisos.localizaciones.ver %}
+                                        <a class="dropdown-item" href="/administracion/localizaciones">
+                                            <i class="ti ti-map-pins me-2"></i> Localizaciones (Sedes)
+                                        </a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                        {% endif %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="/logout">
+                                <span class="nav-link-icon d-md-none d-lg-inline-block"><i
+                                        class="ti ti-logout"></i></span>
+                                <span class="nav-link-title">Salir</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </header>
+</div>

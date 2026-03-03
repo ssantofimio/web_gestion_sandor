@@ -1,0 +1,565 @@
+{% extends "base.html" %}
+
+{% block body_class %}class="page-overflow-clip"{% endblock %}
+
+
+{% block title %}Perfiles Laborales - Gestión SANDOR{% endblock %}
+
+{% block extra_css %}
+<style>
+    .table-sort {
+        text-decoration: none !important;
+        color: inherit !important;
+        display: block;
+        width: 100%;
+    }
+
+    .table-sort:hover {
+        text-decoration: none !important;
+    }
+</style>
+{% endblock %}
+
+{% block page_pretitle %}Administración{% endblock %}
+{% block page_title %}
+<i class="ti ti-users me-2 text-muted" style="font-size: 1.25rem;"></i>
+Gestión de Perfiles Laborales
+{% endblock %}
+
+{% block page_actions %}
+<a href="#" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modal-perfil">
+    <i class="ti ti-plus me-2"></i>
+    Nuevo
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="row row-cards">
+    <!-- El resto del contenido de la página sigue aquí -->
+
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body border-bottom py-3">
+                <div class="d-flex align-items-center">
+                    <div class="text-muted">
+                        <form action="/administracion/perfiles_laborales" method="get" id="perPageForm"
+                            class="d-flex align-items-center">
+                            {% if search %}<input type="hidden" name="search" value="{{ search }}">{% endif %}
+                            {% if sort_by %}<input type="hidden" name="sort_by" value="{{ sort_by }}">{% endif %}
+                            {% if order %}<input type="hidden" name="order" value="{{ order }}">{% endif %}
+                            Mostrar
+                            <div class="mx-2 d-inline-block">
+                                <input type="number" name="per_page" class="form-control text-center"
+                                    value="{{ per_page }}" min="1" max="100" title="Digita la cantidad"
+                                    style="width: 70px; border-radius: 8px;">
+                            </div>
+                            entradas
+                        </form>
+                    </div>
+                    <div class="ms-auto text-muted">
+                        <form action="/administracion/perfiles_laborales" method="get" class="d-flex align-items-center"
+                            id="searchForm">
+                            {% if per_page %}<input type="hidden" name="per_page" value="{{ per_page }}">{% endif %}
+                            {% if sort_by %}<input type="hidden" name="sort_by" value="{{ sort_by }}">{% endif %}
+                            {% if order %}<input type="hidden" name="order" value="{{ order }}">{% endif %}
+                            <span class="me-2">Buscar:</span>
+
+                            <div class="form-control d-flex align-items-center p-0 px-2"
+                                style="min-width: 300px; border-radius: 8px; cursor: text;"
+                                onclick="document.getElementById('searchInput').focus()">
+
+                                <span class="text-muted me-2">
+                                    <i class="ti ti-search"></i>
+                                </span>
+
+                                {% if search %}
+                                <span class="badge bg-blue-lt d-flex align-items-center py-1 me-2"
+                                    style="font-weight: 500;">
+                                    {{ search }}
+                                    <a href="/administracion/perfiles_laborales?per_page={{ per_page }}"
+                                        class="ms-1 text-blue d-flex align-items-center" title="Quitar filtro">
+                                        <i class="ti ti-x" style="font-size: 11px;"></i>
+                                    </a>
+                                </span>
+                                {% endif %}
+
+                                <input type="text" name="search" id="searchInput" class="border-0 p-0 flex-fill"
+                                    placeholder="{% if not search %}Buscar…{% endif %}"
+                                    value="{{ '' if search else (search or '') }}" aria-label="Search"
+                                    autocomplete="off" style="outline: none; height: 36px; background: transparent;">
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table card-table table-vcenter text-nowrap datatable">
+                    <thead class="position-sticky top-0"
+                        style="z-index: 999; background-color: var(--tblr-card-bg, #fff);">
+                        <tr>
+                            <th class="w-1">
+                                <a href="/administracion/perfiles_laborales?sort_by=id&order={{ 'asc' if sort_by == 'id' and order == 'desc' else 'desc' }}{% if search %}&search={{ search }}{% endif %}{% if per_page %}&per_page={{ per_page }}{% endif %}"
+                                    class="table-sort">
+                                    ID
+                                </a>
+                            </th>
+                            <th>
+                                <a href="/administracion/perfiles_laborales?sort_by=perfil&order={{ 'asc' if sort_by == 'perfil' and order == 'desc' else 'desc' }}{% if search %}&search={{ search }}{% endif %}{% if per_page %}&per_page={{ per_page }}{% endif %}"
+                                    class="table-sort">
+                                    Perfil
+                                </a>
+                            </th>
+                            <th>Cargo</th>
+                            <th>Contrato</th>
+                            <th>Riesgo ARL</th>
+                            <th>Num. Perfil</th>
+                            <th class="text-center table-col-actions">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for perfil in perfiles %}
+                        <tr>
+                            <td><span class="text-muted">{{ perfil.id }}</span></td>
+                            <td>
+                                <div>{{ perfil.perfil or '-' }}</div>
+                                <div class="text-muted small">{{ perfil.descripcion_perfil or '' }}</div>
+                            </td>
+                            <td>{{ perfil.cargo.cargo if perfil.cargo else perfil.fk_cargo }}</td>
+                            <td>{{ perfil.contrato.contrato if perfil.contrato else perfil.fk_contrato }}</td>
+                            <td>{{ perfil.riesgo_arl.clase if perfil.riesgo_arl else perfil.fk_riesgo_arl or '-' }}</td>
+                            <td>{{ perfil.num_perfil or '-' }}</td>
+                            <td class="text-center table-col-actions">
+                                <div class="dropdown dropstart">
+                                    <button class="btn btn-action-modern" data-bs-toggle="dropdown"
+                                        aria-expanded="false">
+                                        <i class="ti ti-dots-vertical"></i>
+                                    </button>
+                                    <div class="dropdown-menu dropdown-menu-modern dropdown-menu-arrow">
+                                        <a class="dropdown-item" href="#" onclick="editPerfil({{ perfil.id }})">
+                                            <i class="ti ti-edit me-2"></i> Editar
+                                        </a>
+                                        <a class="dropdown-item text-danger" href="#"
+                                            onclick="confirmDelete({{ perfil.id }}, '{{ perfil.perfil|e }}')">
+                                            <i class="ti ti-trash me-2"></i> Eliminar
+                                        </a>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center py-4">
+                                <div class="text-muted">No se encontraron perfiles laborales {% if search %}con el
+                                    filtro "{{
+                                    search }}"{% endif %}</div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-footer d-flex align-items-center">
+                {% set start_idx = (page - 1) * per_page + 1 %}
+                {% set end_idx = start_idx + perfiles|length - 1 %}
+                <p class="m-0 text-muted">
+                    Mostrando <span>{{ start_idx if total > 0 else 0 }}</span> a <span>{{ end_idx }}</span> de <span>{{
+                        total }}</span> entradas
+                </p>
+                <ul class="pagination m-0 ms-auto">
+                    <li class="page-item {% if page == 1 %}disabled{% endif %}">
+                        <a class="page-link"
+                            href="/administracion/perfiles_laborales?page={{ page - 1 }}&per_page={{ per_page }}{% if search %}&search={{ search }}{% endif %}{% if sort_by %}&sort_by={{ sort_by }}{% endif %}{% if order %}&order={{ order }}{% endif %}"
+                            tabindex="-1" aria-disabled="true">
+                            <i class="ti ti-chevron-left"></i> anterior
+                        </a>
+                    </li>
+
+                    {% set start_page = page - 2 if page > 3 else 1 %}
+                    {% set end_page = page + 2 if page < total_pages - 2 else total_pages %} {% if start_page> 1 %}
+                        <li class="page-item">
+                            <a class="page-link"
+                                href="/administracion/perfiles_laborales?page=1&per_page={{ per_page }}{% if search %}&search={{ search }}{% endif %}{% if sort_by %}&sort_by={{ sort_by }}{% endif %}{% if order %}&order={{ order }}{% endif %}">1</a>
+                        </li>
+                        {% if start_page > 2 %}
+                        <li class="page-item disabled"><span class="page-link">…</span></li>
+                        {% endif %}
+                        {% endif %}
+
+                        {% for p in range(start_page, end_page + 1) %}
+                        <li class="page-item {% if p == page %}active{% endif %}">
+                            <a class="page-link"
+                                href="/administracion/perfiles_laborales?page={{ p }}&per_page={{ per_page }}{% if search %}&search={{ search }}{% endif %}{% if sort_by %}&sort_by={{ sort_by }}{% endif %}{% if order %}&order={{ order }}{% endif %}">{{
+                                p }}</a>
+                        </li>
+                        {% endfor %}
+
+                        {% if end_page < total_pages %} {% if end_page < total_pages - 1 %} <li
+                            class="page-item disabled"><span class="page-link">…</span></li>
+                            {% endif %}
+                            <li class="page-item">
+                                <a class="page-link"
+                                    href="/administracion/perfiles_laborales?page={{ total_pages }}&per_page={{ per_page }}{% if search %}&search={{ search }}{% endif %}{% if sort_by %}&sort_by={{ sort_by }}{% endif %}{% if order %}&order={{ order }}{% endif %}">{{
+                                    total_pages }}</a>
+                            </li>
+                            {% endif %}
+
+                            <li class="page-item {% if page >= total_pages or total_pages == 0 %}disabled{% endif %}">
+                                <a class="page-link"
+                                    href="/administracion/perfiles_laborales?page={{ page + 1 }}&per_page={{ per_page }}{% if search %}&search={{ search }}{% endif %}{% if sort_by %}&sort_by={{ sort_by }}{% endif %}{% if order %}&order={{ order }}{% endif %}">
+                                    siguiente <i class="ti ti-chevron-right"></i>
+                                </a>
+                            </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Nuevo Perfil -->
+<div class="modal modal-blur fade" id="modal-perfil" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <form action="/administracion/perfiles_laborales/create" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="ti ti-file-plus me-2 text-primary"></i>
+                        Nuevo Perfil Laboral
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="mb-3">
+                                <label class="form-label required">Contrato</label>
+                                <select class="form-select" name="fk_contrato" id="create_fk_contrato" required>
+                                    <option value="">Seleccione</option>
+                                    {% for contrato in contratos %}
+                                    <option value="{{ contrato.id }}"
+                                        data-nombre="{{ contrato.empresa.nombre_corto if contrato.empresa else 'S.E.' }} - {{ contrato.nombre_corto or 'S.N.' }}">
+                                        {{ contrato.empresa.nombre_corto if contrato.empresa else 'S.E.' }} - {{
+                                        contrato.nombre_corto or 'S.N.' }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="mb-3">
+                                <label class="form-label required">Cargo</label>
+                                <select class="form-select" name="fk_cargo" id="create_fk_cargo" required>
+                                    <option value="">Seleccione</option>
+                                    {% for cargo in cargos %}
+                                    <option value="{{ cargo.id }}" data-nombre="{{ cargo.cargo }}">{{ cargo.cargo }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="mb-3">
+                                <label class="form-label required">Nombre del Perfil</label>
+                                <input type="text" class="form-control" name="perfil" id="create_perfil"
+                                    placeholder="Autogenerado: Contrato / Cargo" readonly required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="mb-3">
+                                <label class="form-label">Riesgo ARL</label>
+                                <select class="form-select" name="fk_riesgo_arl" id="create_fk_riesgo_arl">
+                                    <option value="">Seleccione</option>
+                                    {% for riesgo in riesgos_arl %}
+                                    <option value="{{ riesgo.id }}">{{ riesgo.clase }} ({{ riesgo.valor }})</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="mb-3">
+                                <label class="form-label">Número de Perfil</label>
+                                <input type="number" class="form-control" name="num_perfil">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Descripción del Perfil</label>
+                        <textarea class="form-control" name="descripcion_perfil" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-white" data-bs-dismiss="modal">
+                        <i class="ti ti-x me-2"></i>
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-primary ms-auto">
+                        <i class="ti ti-check me-2"></i>
+                        Guardar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Edición -->
+<div class="modal modal-blur fade" id="modal-edit-perfil" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <form id="editForm" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="ti ti-edit me-2 text-primary"></i>
+                        Editar Perfil Laboral
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="mb-3">
+                                <label class="form-label required">Contrato</label>
+                                <select class="form-select" name="fk_contrato" id="edit_fk_contrato" required>
+                                    <option value="">Seleccione</option>
+                                    {% for contrato in contratos %}
+                                    <option value="{{ contrato.id }}"
+                                        data-nombre="{{ contrato.empresa.nombre_corto if contrato.empresa else 'S.E.' }} - {{ contrato.nombre_corto or 'S.N.' }}">
+                                        {{ contrato.empresa.nombre_corto if contrato.empresa else 'S.E.' }} - {{
+                                        contrato.nombre_corto or 'S.N.' }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="mb-3">
+                                <label class="form-label required">Cargo</label>
+                                <select class="form-select" name="fk_cargo" id="edit_fk_cargo" required>
+                                    <option value="">Seleccione</option>
+                                    {% for cargo in cargos %}
+                                    <option value="{{ cargo.id }}" data-nombre="{{ cargo.cargo }}">{{ cargo.cargo }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="mb-3">
+                                <label class="form-label required">Nombre del Perfil</label>
+                                <input type="text" class="form-control" name="perfil" id="edit_perfil" readonly
+                                    required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="mb-3">
+                                <label class="form-label">Riesgo ARL</label>
+                                <select class="form-select" name="fk_riesgo_arl" id="edit_fk_riesgo_arl">
+                                    <option value="">Seleccione</option>
+                                    {% for riesgo in riesgos_arl %}
+                                    <option value="{{ riesgo.id }}">{{ riesgo.clase }} ({{ riesgo.valor }})</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="mb-3">
+                                <label class="form-label">Número de Perfil</label>
+                                <input type="number" class="form-control" name="num_perfil" id="edit_num_perfil">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Descripción del Perfil</label>
+                        <textarea class="form-control" name="descripcion_perfil" id="edit_descripcion_perfil"
+                            rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-white" data-bs-dismiss="modal">
+                        <i class="ti ti-x me-2"></i>
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-primary ms-auto">
+                        <i class="ti ti-check me-2"></i>
+                        Actualizar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Confirmación Eliminación -->
+<div class="modal modal-blur fade" id="modal-delete-perfil" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-sm" role="document">
+        <div class="modal-content">
+            <div class="modal-body">
+                <div class="modal-title">¿Estás seguro?</div>
+                <div>Si continúas, eliminarás el perfil <strong id="delete_perfil_name"></strong> permanentemente.
+                </div>
+            </div>
+            <div class="modal-footer text-end">
+                <button type="button" class="btn btn-white me-2" data-bs-dismiss="modal">
+                    <i class="ti ti-x me-2"></i>
+                    Cancelar
+                </button>
+                <form id="deleteForm" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="ti ti-trash me-2"></i>
+                        Sí, eliminar
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Tom Select para buscadores en <select> -->
+<link href="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/css/tom-select.bootstrap5.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/js/tom-select.complete.min.js"></script>
+
+<style>
+    /* Forzar ancho completo de Bootstrap sobre TomSelect */
+    .ts-wrapper.form-select,
+    .ts-control {
+        width: 100% !important;
+        min-height: 2.25rem;
+        padding-top: 0.3125rem;
+        padding-bottom: 0.3125rem;
+    }
+
+    .ts-control>input {
+        font-size: 0.875rem !important;
+    }
+
+    .ts-dropdown {
+        z-index: 2000 !important;
+    }
+</style>
+
+<script>
+    window.tomSelectInstances = {};
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const searchInput = document.getElementById('searchInput');
+        const searchForm = document.getElementById('searchForm');
+        const perPageInput = document.querySelector('input[name="per_page"]');
+        let timeout = null;
+
+        if (searchInput) {
+            searchInput.addEventListener('input', function () {
+                clearTimeout(timeout);
+                timeout = setTimeout(() => {
+                    searchForm.submit();
+                }, 800);
+            });
+
+            if (searchInput.value) {
+                searchInput.focus();
+                const length = searchInput.value.length;
+                searchInput.setSelectionRange(length, length);
+            }
+        }
+
+        if (perPageInput) {
+            perPageInput.addEventListener('input', function () {
+                clearTimeout(timeout);
+                if (this.value && this.value > 0) {
+                    timeout = setTimeout(() => {
+                        perPageInput.closest('form').submit();
+                    }, 800);
+                }
+            });
+        }
+
+        // Inicializar TomSelect en todos los selects del módulo
+        const selectIds = [
+            'create_fk_contrato', 'create_fk_cargo', 'create_fk_riesgo_arl',
+            'edit_fk_contrato', 'edit_fk_cargo', 'edit_fk_riesgo_arl'
+        ];
+
+        selectIds.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                window.tomSelectInstances[id] = new TomSelect(el, {
+                    create: false,
+                    sortField: { field: "text", direction: "asc" },
+                    plugins: ['dropdown_input']
+                });
+            }
+        });
+    });
+
+    function editPerfil(id) {
+        fetch(`/api/perfiles_laborales/${id}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    alert(data.error);
+                    return;
+                }
+                document.getElementById('edit_perfil').value = data.perfil || '';
+
+                // Actualizar valores en los selectores originales y en TomSelect
+                const fields = ['edit_fk_cargo', 'edit_fk_contrato', 'edit_fk_riesgo_arl'];
+                fields.forEach(field => {
+                    const val = (field === 'edit_fk_riesgo_arl') ? (data.fk_riesgo_arl || '') : data[field.replace('edit_', '')];
+                    document.getElementById(field).value = val;
+                    if (window.tomSelectInstances[field]) {
+                        window.tomSelectInstances[field].setValue(val);
+                    }
+                });
+
+                document.getElementById('edit_num_perfil').value = data.num_perfil || '';
+                document.getElementById('edit_descripcion_perfil').value = data.descripcion_perfil || '';
+
+                document.getElementById('editForm').action = `/administracion/perfiles_laborales/update/${id}`;
+
+                const modal = new bootstrap.Modal(document.getElementById('modal-edit-perfil'));
+                modal.show();
+            });
+    }
+
+    function confirmDelete(id, name) {
+        document.getElementById('delete_perfil_name').textContent = name;
+        document.getElementById('deleteForm').action = `/administracion/perfiles_laborales/delete/${id}`;
+        const modal = new bootstrap.Modal(document.getElementById('modal-delete-perfil'));
+        modal.show();
+    }
+
+    // Lógica de concatenación automática
+    function setupAutoConcat(contratoId, cargoId, perfilId) {
+        const contratoSelect = document.getElementById(contratoId);
+        const cargoSelect = document.getElementById(cargoId);
+        const perfilInput = document.getElementById(perfilId);
+
+        function updatePerfil() {
+            const contratoText = contratoSelect.options[contratoSelect.selectedIndex]?.dataset.nombre || '';
+            const cargoText = cargoSelect.options[cargoSelect.selectedIndex]?.dataset.nombre || '';
+
+            if (contratoText && cargoText) {
+                perfilInput.value = `${contratoText} / ${cargoText}`.toUpperCase();
+            } else if (contratoText) {
+                perfilInput.value = contratoText.toUpperCase();
+            } else if (cargoText) {
+                perfilInput.value = cargoText.toUpperCase();
+            }
+        }
+
+        contratoSelect.addEventListener('change', updatePerfil);
+        cargoSelect.addEventListener('change', updatePerfil);
+    }
+
+    setupAutoConcat('create_fk_contrato', 'create_fk_cargo', 'create_perfil');
+    setupAutoConcat('edit_fk_contrato', 'edit_fk_cargo', 'edit_perfil');
+</script>
+{% endblock %}

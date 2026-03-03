@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Gestión Humana{% endblock %}
+
+{% block page_pretitle %}Resumen Directivo{% endblock %}
+{% block page_title %}Panel de Control de Gestión Humana{% endblock %}
+
+{% block page_actions %}
+<div class="btn-list">
+    <a href="/gestion_humana/procesos" class="btn btn-primary d-none d-sm-inline-block">
+        <i class="ti ti-refresh me-2"></i>
+        Ir a Procesos
+    </a>
+    <a href="/gestion_humana/requisiciones" class="btn btn-white">
+        <i class="ti ti-clipboard-list me-2"></i>
+        Ver Requisiciones
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row row-deck row-cards">
+    <!-- Métricas Principales -->
+    {% if permisos.vacantes.ver %}
+    <div class="col-sm-6 col-lg-3">
+        <div class="card card-sm shadow-sm border-0">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-auto">
+                        <span class="bg-blue text-white avatar">
+                            <i class="ti ti-briefcase"></i>
+                        </span>
+                    </div>
+                    <div class="col">
+                        <div class="font-weight-medium">
+                            {{ stats.vacantes }} Vacantes
+                        </div>
+                        <div class="text-muted small">
+                            Posiciones Abiertas
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if permisos.procesos.ver %}
+    <div class="col-sm-6 col-lg-3">
+        <div class="card card-sm shadow-sm border-0">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-auto">
+                        <span class="bg-green text-white avatar">
+                            <i class="ti ti-refresh"></i>
+                        </span>
+                    </div>
+                    <div class="col">
+                        <div class="font-weight-medium">
+                            {{ stats.procesos }} Procesos
+                        </div>
+                        <div class="text-muted small">
+                            Candidatos Activos
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if permisos.requisiciones.ver %}
+    <div class="col-sm-6 col-lg-3">
+        <div class="card card-sm shadow-sm border-0">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-auto">
+                        <span class="bg-yellow text-white avatar">
+                            <i class="ti ti-clipboard-list"></i>
+                        </span>
+                    </div>
+                    <div class="col">
+                        <div class="font-weight-medium">
+                            {{ stats.requisiciones }} Requisiciones
+                        </div>
+                        <div class="text-muted small">
+                            Solicitudes Pendientes
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if permisos.usuarios.ver %}
+    <div class="col-sm-6 col-lg-3">
+        <div class="card card-sm shadow-sm border-0">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-auto">
+                        <span class="bg-azure text-white avatar">
+                            <i class="ti ti-users"></i>
+                        </span>
+                    </div>
+                    <div class="col">
+                        <div class="font-weight-medium">
+                            {{ stats.usuarios }} Usuarios
+                        </div>
+                        <div class="text-muted small">
+                            Acceso Registrado
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Procesos Recientes -->
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-header border-0 pb-0">
+                <h3 class="card-title"><i class="ti ti-history me-2"></i> Procesos Recientes</h3>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-vcenter card-table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Candidato</th>
+                            <th>Vacante</th>
+                            <th>Estado Selección</th>
+                            <th class="w-1"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if recent_processes %}
+                        {% for p in recent_processes %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <span class="avatar avatar-sm me-2"
+                                        style="background-image: url(https://preview.tabler.io/static/avatars/000m.jpg)"></span>
+                                    <div class="flex-fill">
+                                        <div class="font-weight-medium">{{ p.candidato.first_name }} {{
+                                            p.candidato.last_name }}</div>
+                                        <div class="text-muted small">{{ p.candidato.identificacion }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="text-muted small">
+                                {{ p.vacante.nombre_vacante }}
+                            </td>
+                            <td>
+                                {% if p.estado_seleccion %}
+                                <span class="badge bg-green-lt">{{ p.estado_seleccion }}</span>
+                                {% else %}
+                                <span class="badge bg-gray-lt">Por definir</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="/gestion_humana/procesos/editar/{{ p.id }}"
+                                    class="btn btn-icon btn-ghost-primary" title="Ver Detalle">
+                                    <i class="ti ti-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-4">No hay procesos recientes registrados.
+                            </td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-footer border-0">
+                <a href="/gestion_humana/procesos" class="btn btn-link text-muted">Ver todos los procesos</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bienvenida y Accesos Rápidos -->
+    <div class="col-lg-4">
+        <div class="row row-cards">
+            <div class="col-12">
+                <div class="card bg-primary-lt shadow-sm border-0">
+                    <div class="card-body">
+                        <h3 class="mb-3">¡Hola, {{ user.first_name or user.username }}! 👋</h3>
+                        <p class="text-muted small">
+                            Tienes el control total del módulo de Gestión Humana. Revisa las métricas y gestiona las
+                            solicitudes pendientes.
+                        </p>
+                        <div class="mt-3">
+                            <a href="/gestion_humana/procesos" class="btn btn-primary w-100">
+                                <i class="ti ti-plus me-2"></i> Iniciar Nuevo
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header border-0 pb-0">
+                        <h3 class="card-title">Accesos Rápidos</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="list-group list-group-flush">
+                            {% if permisos.candidatos.ver %}
+                            <a href="/candidatos"
+                                class="list-group-item list-group-item-action border-0 px-0 d-flex align-items-center">
+                                <span class="avatar avatar-xs bg-azure-lt me-2"><i class="ti ti-user-plus"></i></span>
+                                Buscar Candidatos
+                            </a>
+                            {% endif %}
+
+                            {% if permisos.vacantes.ver %}
+                            <a href="/gestion_humana/vacantes"
+                                class="list-group-item list-group-item-action border-0 px-0 d-flex align-items-center">
+                                <span class="avatar avatar-xs bg-blue-lt me-2"><i class="ti ti-briefcase"></i></span>
+                                Gestionar Vacantes
+                            </a>
+                            {% endif %}
+
+                            {% if permisos.usuarios.ver %}
+                            <a href="/administracion/usuarios"
+                                class="list-group-item list-group-item-action border-0 px-0 d-flex align-items-center">
+                                <span class="avatar avatar-xs bg-purple-lt me-2"><i class="ti ti-users"></i></span>
+                                Administrar Staff
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

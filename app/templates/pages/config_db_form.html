@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}Configuración de Base de Datos - Gestión SANDOR{% endblock %}
+
+{% block page_pretitle %}Configuración{% endblock %}
+{% block page_title %}
+<i class="ti ti-database me-2 text-muted" style="font-size: 1.25rem;"></i>
+Conexión Base de Datos
+{% endblock %}
+
+{% block content %}
+
+{% if request.query_params.get('success') %}
+<div class="alert alert-success alert-dismissible mb-3" role="alert">
+    <div class="d-flex">
+        <div><i class="ti ti-circle-check me-2"></i></div>
+        <div>
+            <strong>¡Conexión exitosa!</strong> La configuración fue verificada y guardada correctamente.
+        </div>
+    </div>
+    <a class="btn-close" data-bs-dismiss="alert" aria-label="close"></a>
+</div>
+{% endif %}
+
+{% if error %}
+<div class="alert alert-danger alert-dismissible mb-3" role="alert">
+    <div class="d-flex">
+        <div><i class="ti ti-alert-circle me-2"></i></div>
+        <div>
+            <strong>Error de conexión</strong><br>
+            {{ error }}
+        </div>
+    </div>
+    <a class="btn-close" data-bs-dismiss="alert" aria-label="close"></a>
+</div>
+{% endif %}
+
+<div class="row row-cards">
+    <div class="col-12">
+        <form action="/administracion/configuracion/base-de-datos" method="post" class="card shadow-sm">
+            <div class="card-status-top bg-primary"></div>
+            <div class="card-header">
+                <h3 class="card-title">Parámetros de Conexión Principal</h3>
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-4">
+                    Configure la conexión principal a la base de datos MySQL. El sistema
+                    <strong>verificará la conexión</strong> antes de aplicar cualquier cambio.
+                    <span class="text-warning ms-2">
+                        <i class="ti ti-alert-triangle me-1"></i>
+                        Los cambios se aplican en caliente una vez validada la conexión.
+                    </span>
+                </p>
+
+                <div class="row">
+                    <div class="col-md-8 mb-3">
+                        <label class="form-label required">Host / IP del Servidor</label>
+                        <input type="text" name="MYSQL_HOST" class="form-control"
+                            value="{{ form_values.MYSQL_HOST if form_values else settings.MYSQL_HOST }}" required
+                            placeholder="ej: 127.0.0.1 o db.ejemplo.com">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label required">Puerto</label>
+                        <input type="number" name="MYSQL_PORT" class="form-control"
+                            value="{{ form_values.MYSQL_PORT if form_values else settings.MYSQL_PORT }}" required>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label required">Usuario</label>
+                        <input type="text" name="MYSQL_USER" class="form-control"
+                            value="{{ form_values.MYSQL_USER if form_values else settings.MYSQL_USER }}" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label required">Contraseña</label>
+                        <div class="input-group input-group-flat">
+                            <input type="password" name="MYSQL_PASSWORD" id="db_password" class="form-control"
+                                value="{{ form_values.MYSQL_PASSWORD if form_values else settings.MYSQL_PASSWORD }}"
+                                required>
+                            <span class="input-group-text">
+                                <a href="#" class="link-secondary" title="Mostrar contraseña" data-bs-toggle="tooltip"
+                                    onclick="togglePassword()">
+                                    <i class="ti ti-eye" id="password_icon"></i>
+                                </a>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label required">Nombre de la Base de Datos</label>
+                    <input type="text" name="MYSQL_DATABASE" class="form-control"
+                        value="{{ form_values.MYSQL_DATABASE if form_values else settings.MYSQL_DATABASE }}" required>
+                </div>
+            </div>
+            <div class="card-footer card-footer-seamless py-3">
+                <div class="d-flex align-items-center">
+                    <a href="/" class="btn btn-white">
+                        <i class="ti ti-x me-2"></i> Cancelar
+                    </a>
+                    <button type="submit" class="btn btn-primary ms-auto">
+                        <i class="ti ti-check me-2"></i> Verificar y Guardar
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function togglePassword() {
+        const input = document.getElementById('db_password');
+        const icon = document.getElementById('password_icon');
+        if (input.type === "password") {
+            input.type = "text";
+            icon.classList.remove('ti-eye');
+            icon.classList.add('ti-eye-off');
+        } else {
+            input.type = "password";
+            icon.classList.remove('ti-eye-off');
+            icon.classList.add('ti-eye');
+        }
+    }
+</script>
+{% endblock %}

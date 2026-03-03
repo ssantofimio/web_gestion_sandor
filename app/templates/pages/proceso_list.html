@@ -1,0 +1,318 @@
+{% extends "base.html" %}
+
+{% block body_class %}class="page-overflow-clip"{% endblock %}
+
+
+{% block title %}Procesos - Gestión SANDOR{% endblock %}
+
+{% block extra_css %}
+<style>
+    .table-sort {
+        text-decoration: none !important;
+        color: inherit !important;
+        display: block;
+        width: 100%;
+    }
+
+    .avatar-initials {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: 0.75rem;
+        color: #fff;
+        flex-shrink: 0;
+    }
+
+
+    /* Correcciones para Modo Oscuro */
+    [data-bs-theme='dark'] .text-dark {
+        color: var(--tblr-body-color) !important;
+    }
+
+    [data-bs-theme='dark'] .datatable thead {
+        background-color: var(--tblr-card-bg) !important;
+    }
+
+    [data-bs-theme='dark'] .dropdown-menu {
+        background-color: var(--tblr-bg-surface) !important;
+        border-color: rgba(255, 255, 255, 0.1) !important;
+    }
+</style>
+{% endblock %}
+
+{% block page_pretitle %}Gestión Humana{% endblock %}
+{% block page_title %}
+<i class="ti ti-route me-2 text-muted" style="font-size: 1.25rem;"></i>
+Panel de Procesos
+{% endblock %}
+
+{% block page_actions %}
+<a href="/gestion_humana/procesos/nuevo" class="btn btn-primary d-none d-sm-inline-block">
+    <i class="ti ti-plus me-2"></i>
+    Nuevo
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="row row-cards">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body border-bottom py-3">
+                <div class="d-flex align-items-center">
+                    <div class="text-muted">
+                        <form action="/gestion_humana/procesos" method="get" id="perPageForm"
+                            class="d-flex align-items-center">
+                            {% if search %}<input type="hidden" name="search" value="{{ search }}">{% endif %}
+                            {% if sort_by %}<input type="hidden" name="sort_by" value="{{ sort_by }}">{% endif %}
+                            {% if order %}<input type="hidden" name="order" value="{{ order }}">{% endif %}
+                            Mostrar
+                            <div class="mx-2 d-inline-block">
+                                <input type="number" name="per_page" class="form-control text-center"
+                                    value="{{ per_page }}" min="1" max="100" style="width: 70px; border-radius: 8px;">
+                            </div>
+                            entradas
+                        </form>
+                    </div>
+                    <div class="ms-auto text-muted">
+                        <form action="/gestion_humana/procesos" method="get" class="d-flex align-items-center"
+                            id="searchForm">
+                            {% if per_page %}<input type="hidden" name="per_page" value="{{ per_page }}">{% endif %}
+                            {% if sort_by %}<input type="hidden" name="sort_by" value="{{ sort_by }}">{% endif %}
+                            {% if order %}<input type="hidden" name="order" value="{{ order }}">{% endif %}
+                            <span class="me-2">Buscar:</span>
+                            <div class="form-control d-flex align-items-center p-0 px-2"
+                                style="min-width: 300px; border-radius: 8px; cursor: text;"
+                                onclick="document.getElementById('searchInput').focus()">
+                                <span class="text-muted me-2"><i class="ti ti-search"></i></span>
+                                {% if search %}
+                                <span class="badge bg-blue-lt d-flex align-items-center py-1 me-2"
+                                    style="font-weight: 500;">
+                                    {{ search }}
+                                    <a href="/gestion_humana/procesos?per_page={{ per_page }}"
+                                        class="ms-1 text-blue d-flex align-items-center" title="Quitar filtro">
+                                        <i class="ti ti-x" style="font-size: 11px;"></i>
+                                    </a>
+                                </span>
+                                {% endif %}
+                                <input type="text" name="search" id="searchInput" class="border-0 p-0 flex-fill"
+                                    placeholder="{% if not search %}Candidato o Vacante…{% endif %}"
+                                    value="{{ '' if search else (search or '') }}" aria-label="Search"
+                                    autocomplete="off" style="outline: none; height: 36px; background: transparent;">
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table card-table table-vcenter text-nowrap datatable">
+                    <thead class="position-sticky top-0"
+                        style="z-index: 999; background-color: var(--tblr-card-bg, #fff);">
+                        <tr>
+                            <th class="w-1">
+                                <a href="/gestion_humana/procesos?sort_by=id&order={{ 'asc' if sort_by == 'id' and order == 'desc' else 'desc' }}{% if search %}&search={{ search }}{% endif %}{% if per_page %}&per_page={{ per_page }}{% endif %}"
+                                    class="table-sort">
+                                    ID
+                                </a>
+                            </th>
+                            <th>
+                                <a href="/gestion_humana/procesos?sort_by=candidato&order={{ 'asc' if sort_by == 'candidato' and order == 'desc' else 'desc' }}{% if search %}&search={{ search }}{% endif %}{% if per_page %}&per_page={{ per_page }}{% endif %}"
+                                    class="table-sort">
+                                    Candidato
+                                </a>
+                            </th>
+                            <th style="min-width: 300px;">
+                                <a href="/gestion_humana/procesos?sort_by=vacante&order={{ 'asc' if sort_by == 'vacante' and order == 'desc' else 'desc' }}{% if search %}&search={{ search }}{% endif %}{% if per_page %}&per_page={{ per_page }}{% endif %}"
+                                    class="table-sort">
+                                    Vacante (Destino)
+                                </a>
+                            </th>
+                            <th class="text-center">
+                                <a href="/gestion_humana/procesos?sort_by=estado_proceso&order={{ 'asc' if sort_by == 'estado_proceso' and order == 'desc' else 'desc' }}{% if search %}&search={{ search }}{% endif %}{% if per_page %}&per_page={{ per_page }}{% endif %}"
+                                    class="table-sort">
+                                    Estado Proceso
+                                </a>
+                            </th>
+                            <th class="text-center table-col-actions">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if procesos %}
+                        {% for proceso in procesos %}
+                        {% set initials = (proceso.candidato.first_name[0] if proceso.candidato and
+                        proceso.candidato.first_name else 'N') | upper %}
+                        {% set colors = ['#206bc4','#2fb344','#f76707','#ae3ec9','#d63939','#0ca678','#e67700'] %}
+                        {% set color = colors[proceso.id % 7] %}
+                        <tr>
+                            <td><span class="text-muted">{{ proceso.id }}</span></td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-initials me-2" style="background-color: {{ color }};">{{ initials
+                                        }}</div>
+                                    <div class="lh-1">
+                                        <div class="fw-semibold">{{ proceso.candidato.first_name if proceso.candidato
+                                            else '-' }} {{ proceso.candidato.last_name if proceso.candidato else '-' }}
+                                        </div>
+                                        <div class="text-muted small mt-1">CC: {{ proceso.candidato.identificacion if
+                                            proceso.candidato else '-' }}</div>
+                                    </div>
+                                </div>
+
+
+                            </td>
+                            <td class="text-wrap" style="min-width: 300px;">
+                                <div class="lh-1">
+                                    {% if proceso.vacante %}
+                                    {% set partes = proceso.vacante.nombre_vacante.split(' / ') %}
+                                    <div class="fw-semibold text-dark">{{ partes[:-1]|join(' / ') if partes|length > 1
+                                        else proceso.vacante.nombre_vacante }}</div>
+                                    <div class="text-muted small mt-1">
+                                        <span class="fw-medium">Sede:</span>
+                                        {% if proceso.vacante.requisicion and proceso.vacante.requisicion.localizaciones
+                                        %}
+                                        {{ proceso.vacante.requisicion.localizaciones[0].sede.complete_name or 'N/A' }}
+                                        {% else %}
+                                        N/A
+                                        {% endif %}
+                                    </div>
+                                    {% else %}
+                                    <span class="text-muted small italic">Sin vacante asignada</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+
+                            <td class="text-center">
+                                {% if proceso.estado_proceso == 'Completado' or proceso.estado_proceso == 'Contratado'
+                                %}<span class="badge bg-green-lt"><i class="ti ti-check me-1"></i> Contratado</span>
+                                {% elif proceso.estado_proceso == 'Seleccionado' %}<span class="badge bg-orange-lt"><i
+                                        class="ti ti-loader-2 ti-spin me-1"></i> Seleccionado</span>
+                                {% elif proceso.estado_proceso == 'Preseleccionado' %}<span
+                                    class="badge bg-yellow-lt"><i class="ti ti-loader-2 ti-spin me-1"></i>
+                                    Preseleccionado</span>
+                                {% elif proceso.estado_proceso == 'Candidato' %}<span class="badge bg-blue-lt"><i
+                                        class="ti ti-loader-2 ti-spin me-1"></i> Candidato</span>
+                                {% elif proceso.estado_proceso == 'Rechazado' %}<span class="badge bg-red-lt"><i
+                                        class="ti ti-x me-1"></i> Rechazado</span>
+                                {% else %}<span class="badge bg-azure-lt"><i class="ti ti-loader-2 ti-spin me-1"></i> {{
+                                    proceso.estado_proceso or 'En Curso' }}</span>
+                                {% endif %}
+                            </td>
+
+                            <td class="text-center table-col-actions">
+                                <div class="dropdown dropstart">
+                                    <button class="btn btn-action-modern" data-bs-toggle="dropdown"
+                                        aria-expanded="false">
+                                        <i class="ti ti-dots-vertical"></i>
+                                    </button>
+                                    <div class="dropdown-menu dropdown-menu-modern dropdown-menu-arrow">
+                                        <a class="dropdown-item"
+                                            href="/gestion_humana/procesos/editar/{{ proceso.id }}">
+                                            <i class="ti ti-eye me-2 text-muted"></i>
+                                            Administrar Fases / Detalle
+                                        </a>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center py-4 text-muted">
+                                <i class="ti ti-archive mb-2" style="font-size: 24px;"></i>
+                                <p class="mb-0">No se encontraron procesos registrados.</p>
+                            </td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card-footer d-flex align-items-center">
+                <p class="m-0 text-muted">Página <span>{{ page }}</span> de <span>{{ total_pages }}</span></p>
+                <ul class="pagination m-0 ms-auto">
+                    <!-- Botón Prev -->
+                    <li class="page-item {% if page <= 1 %}disabled{% endif %}">
+                        <a class="page-link"
+                            href="/gestion_humana/procesos?page={{ page - 1 }}&per_page={{ per_page }}{% if search %}&search={{ search }}{% endif %}{% if sort_by %}&sort_by={{ sort_by }}{% endif %}{% if order %}&order={{ order }}{% endif %}"
+                            tabindex="-1" aria-disabled="true">
+                            <i class="ti ti-chevron-left"></i> anterior
+                        </a>
+                    </li>
+
+                    {% set max_buttons = 5 %}
+                    {% set start_page = page - (max_buttons // 2) %}
+                    {% if start_page < 1 %}{% set start_page=1 %}{% endif %} {% set end_page=start_page + max_buttons -
+                        1 %} {% if end_page> total_pages %}{% set end_page = total_pages %}{% endif %}
+                        {% if end_page - start_page < max_buttons - 1 %} {% set start_page=end_page - max_buttons + 1 %}
+                            {% if start_page < 1 %}{% set start_page=1 %}{% endif %} {% endif %} {% if start_page> 1 %}
+                            <li class="page-item">
+                                <a class="page-link"
+                                    href="/gestion_humana/procesos?page=1&per_page={{ per_page }}{% if search %}&search={{ search }}{% endif %}{% if sort_by %}&sort_by={{ sort_by }}{% endif %}{% if order %}&order={{ order }}{% endif %}">1</a>
+                            </li>
+                            {% if start_page > 2 %}
+                            <li class="page-item disabled"><a class="page-link" href="#">...</a></li>
+                            {% endif %}
+                            {% endif %}
+
+                            {% for p in range(start_page, end_page + 1) %}
+                            <li class="page-item {% if p == page %}active{% endif %}">
+                                <a class="page-link"
+                                    href="/gestion_humana/procesos?page={{ p }}&per_page={{ per_page }}{% if search %}&search={{ search }}{% endif %}{% if sort_by %}&sort_by={{ sort_by }}{% endif %}{% if order %}&order={{ order }}{% endif %}">{{
+                                    p }}</a>
+                            </li>
+                            {% endfor %}
+
+                            {% if end_page < total_pages %} {% if end_page < total_pages - 1 %} <li
+                                class="page-item disabled"><a class="page-link" href="#">...</a></li>
+                                {% endif %}
+                                <li class="page-item">
+                                    <a class="page-link"
+                                        href="/gestion_humana/procesos?page={{ total_pages }}&per_page={{ per_page }}{% if search %}&search={{ search }}{% endif %}{% if sort_by %}&sort_by={{ sort_by }}{% endif %}{% if order %}&order={{ order }}{% endif %}">{{
+                                        total_pages }}</a>
+                                </li>
+                                {% endif %}
+
+                                <!-- Botón Next -->
+                                <li class="page-item {% if page >= total_pages %}disabled{% endif %}">
+                                    <a class="page-link"
+                                        href="/gestion_humana/procesos?page={{ page + 1 }}&per_page={{ per_page }}{% if search %}&search={{ search }}{% endif %}{% if sort_by %}&sort_by={{ sort_by }}{% endif %}{% if order %}&order={{ order }}{% endif %}">
+                                        siguiente <i class="ti ti-chevron-right"></i>
+                                    </a>
+                                </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const perPageInput = document.querySelector('input[name="per_page"]');
+        let typingTimer;
+
+        perPageInput.addEventListener('input', function () {
+            clearTimeout(typingTimer);
+            if (this.value && parseInt(this.value) > 0) {
+                typingTimer = setTimeout(() => {
+                    document.getElementById('perPageForm').submit();
+                }, 500);
+            }
+        });
+
+        perPageInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                if (this.value && parseInt(this.value) > 0) {
+                    document.getElementById('perPageForm').submit();
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Editar' if candidato else 'Nuevo' }} Candidato - Gestión SANDOR{% endblock %}
+
+{% block page_pretitle %}Gestión Humana / Candidatos{% endblock %}
+{% block page_title %}
+<i class="ti ti-{{ 'edit' if candidato else 'user-plus' }} me-2 text-muted" style="font-size: 1.25rem;"></i>
+{{ 'Editar' if candidato else 'Nuevo' }} Candidato
+{% endblock %}
+
+{% block page_actions %}
+<a href="/candidatos" class="btn btn-secondary">
+    <i class="ti ti-arrow-left me-2"></i>
+    Volver al listado
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="row row-cards">
+    <div class="col-12">
+        <div class="card">
+            <form action="{{ '/candidatos/update/' ~ candidato.id if candidato else '/candidatos/create' }}"
+                method="post">
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        <!-- Fila 1: Nombres y Apellidos -->
+                        <div class="col-md-6">
+                            <label class="form-label required">Nombre(s)</label>
+                            <input type="text" class="form-control text-muted" name="first_name"
+                                placeholder="Ej. Pepito Andres"
+                                value="{{ candidato.first_name or '' if candidato else '' }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label required">Apellido(s)</label>
+                            <input type="text" class="form-control text-muted" name="last_name"
+                                placeholder="Ej. Pérez Gómez"
+                                value="{{ candidato.last_name or '' if candidato else '' }}" required>
+                        </div>
+
+                        <!-- Fila 2: Tipo y No. Identificación -->
+                        <div class="col-md-6">
+                            <label class="form-label required">Tipo de Documento</label>
+                            <select class="form-select text-muted" name="fk_tipo_documento" required>
+                                <option value="" {% if not candidato %}selected{% endif %} disabled>Seleccione</option>
+                                {% for tipo in tipos_documento %}
+                                <option value="{{ tipo.id }}" {% if candidato and candidato.fk_tipo_documento==tipo.id
+                                    %}selected{% endif %}>{{ tipo.tipo_identificacion }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label required">Número de Identificación</label>
+                            <input type="text" class="form-control text-muted" name="identificacion"
+                                placeholder="Ej. 1234567890"
+                                value="{{ candidato.identificacion or '' if candidato else '' }}" required>
+                        </div>
+
+                        <!-- Fila 3: Fecha y Lugar de Expedición -->
+                        <div class="col-md-6">
+                            <label class="form-label">Fecha de Expedición</label>
+                            <input type="date" class="form-control text-muted" name="fecha_expedicion"
+                                value="{{ (candidato.fecha_expedicion|string)[:10] if candidato and candidato.fecha_expedicion else '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label required">Lugar de Expedición del Documento</label>
+                            <select class="form-select text-muted" name="fk_lugar_expedicion" required>
+                                <option value="" {% if not candidato %}selected{% endif %} disabled>Seleccione</option>
+                                {% for mun in municipios %}
+                                <option value="{{ mun.id }}" {% if candidato and candidato.fk_lugar_expedicion==mun.id
+                                    %}selected{% endif %}>{{ mun.nombre_completo }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Fila 4: Contactos y Género -->
+                        <div class="col-md-4">
+                            <label class="form-label required">Número de Contacto</label>
+                            <input type="text" class="form-control text-muted" name="numero_contacto"
+                                placeholder="Ej. 3124567890"
+                                value="{{ candidato.numero_contacto or '' if candidato else '' }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Otro Número de Contacto</label>
+                            <input type="text" class="form-control text-muted" name="numero_contacto2"
+                                value="{{ candidato.numero_contacto2 or '' if candidato else '' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label required">Género</label>
+                            <select class="form-select text-muted" name="genero" required>
+                                <option value="" {% if not candidato %}selected{% endif %} disabled>Seleccione</option>
+                                {% for gen in generos %}
+                                <option value="{{ gen }}" {% if candidato and candidato.genero==gen %}selected{% endif
+                                    %}>{{ gen }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Fila 5: Firma Electrónica -->
+                        <div class="col-12 mt-1 mb-1">
+                            <label class="form-check d-flex align-items-center">
+                                <input class="form-check-input me-2 mt-0" type="checkbox" disabled>
+                                <span class="text-muted fs-5"><i class="ti ti-help text-muted me-1"></i> Firma
+                                    Electrónica</span>
+                            </label>
+                        </div>
+
+                        <!-- Fila 6: Fecha y Lugar de Nacimiento -->
+                        <div class="col-md-6">
+                            <label class="form-label required">Fecha de Nacimiento</label>
+                            <input type="date" class="form-control text-muted" name="fecha_nacimiento" required
+                                value="{{ (candidato.fecha_nacimiento|string)[:10] if candidato and candidato.fecha_nacimiento else '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Lugar de Nacimiento</label>
+                            <select class="form-select text-muted" name="fk_lugar_nacimiento">
+                                <option value="" {% if not (candidato and candidato.fk_lugar_nacimiento) %}selected{%
+                                    endif %} disabled>Seleccione</option>
+                                {% for mun in municipios %}
+                                <option value="{{ mun.id }}" {% if candidato and candidato.fk_lugar_nacimiento==mun.id
+                                    %}selected{% endif %}>{{ mun.nombre_completo }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Fila 7: Correo -->
+                        <div class="col-12">
+                            <label class="form-label">Correo Electrónico</label>
+                            <input type="email" class="form-control text-muted" name="correo"
+                                placeholder="ejemplo@ejemplo.com"
+                                value="{{ candidato.correo or '' if candidato else '' }}">
+                        </div>
+
+                        <!-- Fila 8: Dirección -->
+                        <div class="col-12">
+                            <label class="form-label required">Dirección</label>
+                            <input type="text" class="form-control text-muted" name="direccion" required
+                                value="{{ candidato.direccion or '' if candidato else '' }}">
+                        </div>
+
+                        <!-- Fila 9: Barrio, Lugar Residencia, RH -->
+                        <div class="col-md-4">
+                            <label class="form-label">Barrio - Localidad</label>
+                            <input type="text" class="form-control text-muted" name="barrio"
+                                value="{{ candidato.barrio or '' if candidato else '' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Lugar de Residencia</label>
+                            <select class="form-select text-muted" name="fk_lugar_residencia">
+                                <option value="" {% if not (candidato and candidato.fk_lugar_residencia) %}selected{%
+                                    endif %} disabled>Seleccione</option>
+                                {% for mun in municipios %}
+                                <option value="{{ mun.id }}" {% if candidato and candidato.fk_lugar_residencia==mun.id
+                                    %}selected{% endif %}>{{ mun.nombre_completo }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">RH</label>
+                            <select class="form-select text-muted" name="rh">
+                                <option value="" {% if not (candidato and candidato.rh) %}selected{% endif %} disabled>
+                                    Seleccione</option>
+                                {% for trh in tipos_rh %}
+                                <option value="{{ trh }}" {% if candidato and candidato.rh==trh %}selected{% endif %}>{{
+                                    trh }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                    </div> <!-- end row -->
+                </div>
+                <div class="card-footer card-footer-seamless d-flex align-items-center py-3">
+                    <a href="/candidatos" class="btn btn-white">
+                        <i class="ti ti-x me-2"></i> Cancelar
+                    </a>
+                    <button type="submit" class="btn btn-primary ms-auto">
+                        <i class="ti ti-check me-2"></i> {{ 'Actualizar' if candidato else 'Guardar' }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Tom Select -->
+<link href="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/css/tom-select.bootstrap5.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/js/tom-select.complete.min.js"></script>
+
+<style>
+    .ts-wrapper.form-select,
+    .ts-control {
+        width: 100% !important;
+        min-height: 2.25rem;
+        padding-top: 0.3125rem;
+        padding-bottom: 0.3125rem;
+    }
+
+    [data-bs-theme='dark'] .form-control,
+    [data-bs-theme='dark'] .form-select {
+        background-color: rgba(0, 0, 0, 0.1) !important;
+        color: var(--tblr-body-color) !important;
+        border-color: var(--tblr-border-color) !important;
+    }
+
+    [data-bs-theme='dark'] .text-muted {
+        color: var(--tblr-muted) !important;
+    }
+</style>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // Inicializar TomSelect en selects de lugares (ciudades)
+        document.querySelectorAll('select[name^="fk_lugar"]').forEach((el) => {
+            new TomSelect(el, {
+                create: false,
+                sortField: { field: "text", direction: "asc" },
+                plugins: ['dropdown_input']
+            });
+        });
+    });
+</script>
+{% endblock %}

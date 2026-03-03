@@ -1,0 +1,661 @@
+{% extends "base.html" %}
+
+{% block body_class %}class="page-overflow-clip"{% endblock %}
+
+{% block title %}Usuarios - Gestión SANDOR{% endblock %}
+
+{% block extra_css %}
+<style>
+    .table-sort {
+        text-decoration: none !important;
+        color: inherit !important;
+        display: block;
+        width: 100%;
+    }
+
+    .avatar-initials {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: 0.75rem;
+        color: #fff;
+        flex-shrink: 0;
+    }
+
+
+    /* Correcciones para Modo Oscuro */
+    [data-bs-theme='dark'] .text-dark {
+        color: var(--tblr-body-color) !important;
+    }
+
+    [data-bs-theme='dark'] .datatable thead {
+        background-color: var(--tblr-card-bg) !important;
+    }
+
+    [data-bs-theme='dark'] .dropdown-menu {
+        background-color: var(--tblr-bg-surface) !important;
+        border-color: rgba(255, 255, 255, 0.1) !important;
+    }
+</style>
+{% endblock %}
+
+{% block page_pretitle %}Administración{% endblock %}
+{% block page_title %}
+<i class="ti ti-users me-2 text-muted" style="font-size: 1.25rem;"></i>
+Gestión de Usuarios
+{% endblock %}
+
+{% block page_actions %}
+<a href="#" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modal-nuevo-usuario">
+    <i class="ti ti-plus me-2"></i> Nuevo Usuario
+</a>
+{% endblock %}
+
+{% block content %}
+
+{% if success == 'created' %}
+<div class="alert alert-success alert-dismissible mb-3" role="alert">
+    <i class="ti ti-circle-check me-2"></i> <strong>Usuario creado</strong> correctamente.
+    <a class="btn-close" data-bs-dismiss="alert"></a>
+</div>
+{% elif success == 'updated' %}
+<div class="alert alert-success alert-dismissible mb-3" role="alert">
+    <i class="ti ti-circle-check me-2"></i> <strong>Usuario actualizado</strong> correctamente.
+    <a class="btn-close" data-bs-dismiss="alert"></a>
+</div>
+{% elif success == 'password_changed' %}
+<div class="alert alert-success alert-dismissible mb-3" role="alert">
+    <i class="ti ti-circle-check me-2"></i> <strong>Contraseña cambiada</strong> correctamente.
+    <a class="btn-close" data-bs-dismiss="alert"></a>
+</div>
+{% elif success == 'deleted' %}
+<div class="alert alert-success alert-dismissible mb-3" role="alert">
+    <i class="ti ti-circle-check me-2"></i> <strong>Usuario eliminado</strong> correctamente.
+    <a class="btn-close" data-bs-dismiss="alert"></a>
+</div>
+{% endif %}
+
+{% if error == 'username_exists' %}
+<div class="alert alert-danger alert-dismissible mb-3" role="alert">
+    <i class="ti ti-alert-circle me-2"></i> El nombre de usuario ya existe. Por favor elige otro.
+    <a class="btn-close" data-bs-dismiss="alert"></a>
+</div>
+{% elif error == 'password_mismatch' %}
+<div class="alert alert-danger alert-dismissible mb-3" role="alert">
+    <i class="ti ti-alert-circle me-2"></i> Las contraseñas no coinciden. Intenta de nuevo.
+    <a class="btn-close" data-bs-dismiss="alert"></a>
+</div>
+{% endif %}
+
+<div class="row row-cards">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body border-bottom py-3">
+                <div class="d-flex align-items-center">
+                    <div class="text-muted">
+                        <form action="/administracion/usuarios" method="get" class="d-flex align-items-center"
+                            id="perPageForm">
+                            {% if search %}<input type="hidden" name="search" value="{{ search }}">{% endif %}
+                            {% if sort_by %}<input type="hidden" name="sort_by" value="{{ sort_by }}">{% endif %}
+                            {% if order %}<input type="hidden" name="order" value="{{ order }}">{% endif %}
+                            Mostrar
+                            <div class="mx-2 d-inline-block">
+                                <input type="number" name="per_page" class="form-control text-center"
+                                    value="{{ per_page }}" min="1" max="100" style="width: 70px; border-radius: 8px;">
+                            </div>
+                            entradas
+                        </form>
+                    </div>
+                    <div class="ms-auto text-muted">
+                        <form action="/administracion/usuarios" method="get" class="d-flex align-items-center"
+                            id="searchForm">
+                            {% if per_page %}<input type="hidden" name="per_page" value="{{ per_page }}">{% endif %}
+                            {% if sort_by %}<input type="hidden" name="sort_by" value="{{ sort_by }}">{% endif %}
+                            {% if order %}<input type="hidden" name="order" value="{{ order }}">{% endif %}
+                            <span class="me-2">Buscar:</span>
+                            <div class="form-control d-flex align-items-center p-0 px-2"
+                                style="min-width: 300px; border-radius: 8px; cursor: text;"
+                                onclick="document.getElementById('searchInput').focus()">
+                                <span class="text-muted me-2"><i class="ti ti-search"></i></span>
+                                {% if search %}
+                                <span class="badge bg-blue-lt d-flex align-items-center py-1 me-2"
+                                    style="font-weight: 500;">
+                                    {{ search }}
+                                    <a href="/administracion/usuarios?per_page={{ per_page }}"
+                                        class="ms-1 text-blue d-flex align-items-center">
+                                        <i class="ti ti-x" style="font-size: 11px;"></i>
+                                    </a>
+                                </span>
+                                {% endif %}
+                                <input type="text" name="search" id="searchInput" class="border-0 p-0 flex-fill"
+                                    placeholder="{% if not search %}Buscar…{% endif %}"
+                                    value="{{ '' if search else '' }}" autocomplete="off"
+                                    style="outline: none; height: 36px; background: transparent;">
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table card-table table-vcenter text-nowrap datatable">
+                    <thead class="position-sticky top-0"
+                        style="z-index: 999; background-color: var(--tblr-card-bg, #fff);">
+                        <tr>
+                            <th class="w-1">
+                                <a href="/administracion/usuarios?sort_by=id&order={{ 'asc' if sort_by == 'id' and order == 'desc' else 'desc' }}{% if search %}&search={{ search }}{% endif %}&per_page={{ per_page }}"
+                                    class="table-sort">ID</a>
+                            </th>
+                            <th>
+                                <a href="/administracion/usuarios?sort_by=first_name&order={{ 'asc' if sort_by == 'first_name' and order == 'desc' else 'desc' }}{% if search %}&search={{ search }}{% endif %}&per_page={{ per_page }}"
+                                    class="table-sort">Nombre</a>
+                            </th>
+                            <th>
+                                <a href="/administracion/usuarios?sort_by=username&order={{ 'asc' if sort_by == 'username' and order == 'desc' else 'desc' }}{% if search %}&search={{ search }}{% endif %}&per_page={{ per_page }}"
+                                    class="table-sort">Usuario</a>
+                            </th>
+                            <th>Email</th>
+                            <th class="text-center">Permisos (Perfil)</th>
+                            <th class="text-center">Estado</th>
+                            <th class="text-center table-col-actions">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in usuarios %}
+                        {% set initials = (u.first_name[0] if u.first_name else u.username[0]) | upper %}
+                        {% set colors = ['#206bc4','#2fb344','#f76707','#ae3ec9','#d63939','#0ca678','#e67700'] %}
+                        {% set color = colors[u.id % 7] %}
+                        <tr>
+                            <td><span class="text-muted">{{ u.id }}</span></td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-initials me-2" style="background-color: {{ color }};">{{ initials }}
+                                    </div>
+                                    <div class="lh-1">
+                                        <div class="fw-semibold">{{ u.first_name }} {{ u.last_name }}</div>
+                                        <div class="text-muted small mt-1">{{ u.date_joined.strftime('%d/%m/%Y') if
+                                            u.date_joined else '' }}</div>
+                                    </div>
+                                </div>
+
+                            </td>
+                            <td><code>{{ u.username }}</code></td>
+                            <td>{{ u.email }}</td>
+                            <td class="text-center">
+                                {% if u.perfil_asignado and u.perfil_asignado|length > 0 %}
+                                <span class="badge bg-indigo-lt"><i class="ti ti-lock me-1"></i>{{
+                                    u.perfil_asignado[0].perfil.nombre }}</span>
+                                {% else %}
+                                <span class="badge bg-secondary-lt text-muted">Ninguno</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                {% if u.is_active %}
+                                <span class="badge bg-success-lt"><i class="ti ti-circle-check me-1"></i>Activo</span>
+                                {% else %}
+                                <span class="badge bg-danger-lt"><i class="ti ti-circle-x me-1"></i>Inactivo</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center table-col-actions">
+                                <div class="dropdown dropstart">
+                                    <button class="btn btn-action-modern" data-bs-toggle="dropdown"
+                                        aria-expanded="false">
+                                        <i class="ti ti-dots-vertical"></i>
+                                    </button>
+                                    <div class="dropdown-menu dropdown-menu-modern dropdown-menu-arrow">
+                                        <a class="dropdown-item" href="#" onclick="editUsuario({{ u.id }})">
+                                            <i class="ti ti-edit me-2"></i> Editar
+                                        </a>
+                                        <a class="dropdown-item" href="#"
+                                            onclick="changePassword({{ u.id }}, '{{ u.username|e }}')">
+                                            <i class="ti ti-key me-2"></i> Cambiar Contraseña
+                                        </a>
+                                        {% if (user.is_staff or user.is_superuser) and not
+                                        request.state.is_impersonating and
+                                        u.id != user.id %}
+                                        <a class="dropdown-item" href="/administracion/usuarios/impersonate/{{ u.id }}">
+                                            <i class="ti ti-user-check me-2"></i> Impersonar usuario
+                                        </a>
+                                        {% endif %}
+                                        <a class="dropdown-item text-danger" href="#"
+                                            onclick="confirmDelete({{ u.id }}, '{{ u.username|e }}')">
+                                            <i class="ti ti-trash me-2"></i> Eliminar
+                                        </a>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center py-4">
+                                <div class="text-muted">No se encontraron usuarios{% if search %} con el filtro "{{
+                                    search }}"{% endif %}</div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card-footer d-flex align-items-center">
+                {% set start_idx = (page - 1) * per_page + 1 %}
+                {% set end_idx = start_idx + usuarios|length - 1 %}
+                <p class="m-0 text-muted">
+                    Mostrando <span>{{ start_idx if total > 0 else 0 }}</span> a <span>{{ end_idx }}</span> de <span>{{
+                        total }}</span> entradas
+                </p>
+                <ul class="pagination m-0 ms-auto">
+                    <li class="page-item {% if page == 1 %}disabled{% endif %}">
+                        <a class="page-link"
+                            href="/administracion/usuarios?page={{ page - 1 }}&per_page={{ per_page }}{% if search %}&search={{ search }}{% endif %}&sort_by={{ sort_by }}&order={{ order }}">
+                            <i class="ti ti-chevron-left"></i> anterior
+                        </a>
+                    </li>
+                    {% set start_page = page - 2 if page > 3 else 1 %}
+                    {% set end_page = page + 2 if page < total_pages - 2 else total_pages %} {% if start_page> 1 %}
+                        <li class="page-item"><a class="page-link"
+                                href="/administracion/usuarios?page=1&per_page={{ per_page }}{% if search %}&search={{ search }}{% endif %}">1</a>
+                        </li>
+                        {% if start_page > 2 %}<li class="page-item disabled"><span class="page-link">…</span></li>{%
+                        endif %}
+                        {% endif %}
+                        {% for p in range(start_page, end_page + 1) %}
+                        <li class="page-item {% if p == page %}active{% endif %}">
+                            <a class="page-link"
+                                href="/administracion/usuarios?page={{ p }}&per_page={{ per_page }}{% if search %}&search={{ search }}{% endif %}&sort_by={{ sort_by }}&order={{ order }}">{{
+                                p }}</a>
+                        </li>
+                        {% endfor %}
+                        {% if end_page < total_pages %} {% if end_page < total_pages - 1 %}<li
+                            class="page-item disabled"><span class="page-link">…</span></li>{% endif %}
+                            <li class="page-item"><a class="page-link"
+                                    href="/administracion/usuarios?page={{ total_pages }}&per_page={{ per_page }}{% if search %}&search={{ search }}{% endif %}">{{
+                                    total_pages }}</a></li>
+                            {% endif %}
+                            <li class="page-item {% if page >= total_pages or total_pages == 0 %}disabled{% endif %}">
+                                <a class="page-link"
+                                    href="/administracion/usuarios?page={{ page + 1 }}&per_page={{ per_page }}{% if search %}&search={{ search }}{% endif %}&sort_by={{ sort_by }}&order={{ order }}">
+                                    siguiente <i class="ti ti-chevron-right"></i>
+                                </a>
+                            </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Nuevo Usuario -->
+<div class="modal modal-blur fade" id="modal-nuevo-usuario" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <form action="/administracion/usuarios/create" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="ti ti-user-plus me-2 text-primary"></i>Nuevo Usuario</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label required">Nombre</label>
+                            <input type="text" class="form-control" name="first_name" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label required">Apellido</label>
+                            <input type="text" class="form-control" name="last_name" required>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label required">Nombre de usuario</label>
+                            <input type="text" class="form-control" name="username" required autocomplete="off">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label required">Email</label>
+                            <input type="email" class="form-control" name="email" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label required">Contraseña</label>
+                        <div class="input-group input-group-flat">
+                            <input type="password" class="form-control" name="password" id="new_pwd" required
+                                autocomplete="new-password">
+                            <span class="input-group-text">
+                                <a href="#" class="link-secondary"
+                                    onclick="event.preventDefault(); togglePwd('new_pwd','ico_new')">
+                                    <i class="ti ti-eye" id="ico_new"></i>
+                                </a>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-1">
+                            <label class="form-label">Perfil de Seguridad</label>
+                            <select name="fk_perfil" class="form-select">
+                                <option value="">--- Sin Perfil ---</option>
+                                {% for p in perfiles_disponibles %}
+                                <option value="{{ p.id }}">{{ p.nombre }}</option>
+                                {% endfor %}
+                            </select>
+                            <div class="text-muted small mt-1">Define qué módulos puede ver y editar este usuario.</div>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-md-6 mb-1">
+                            <label class="form-label">Nivel de Acceso (Django)</label>
+                            <div class="form-selectgroup form-selectgroup-boxes d-flex flex-column gap-2">
+                                <label class="form-selectgroup-item flex-fill">
+                                    <input type="radio" name="rol_radio" value="normal" class="form-selectgroup-input"
+                                        checked onchange="setRol(this)">
+                                    <div class="form-selectgroup-label d-flex align-items-center p-3">
+                                        <i class="ti ti-user me-2 text-secondary"></i>
+                                        <div><strong>Normal</strong>
+                                            <div class="text-muted small">Sin permisos administrativos</div>
+                                        </div>
+                                    </div>
+                                </label>
+                                <label class="form-selectgroup-item flex-fill">
+                                    <input type="radio" name="rol_radio" value="staff" class="form-selectgroup-input"
+                                        onchange="setRol(this)">
+                                    <div class="form-selectgroup-label d-flex align-items-center p-3">
+                                        <i class="ti ti-tool me-2 text-blue"></i>
+                                        <div><strong>Staff</strong>
+                                            <div class="text-muted small">Acceso al panel de administración</div>
+                                        </div>
+                                    </div>
+                                </label>
+                                <label class="form-selectgroup-item flex-fill">
+                                    <input type="radio" name="rol_radio" value="superuser"
+                                        class="form-selectgroup-input" onchange="setRol(this)">
+                                    <div class="form-selectgroup-label d-flex align-items-center p-3">
+                                        <i class="ti ti-shield-check me-2 text-purple"></i>
+                                        <div><strong>Superusuario</strong>
+                                            <div class="text-muted small">Acceso total al sistema</div>
+                                        </div>
+                                    </div>
+                                </label>
+                            </div>
+                            <input type="hidden" name="is_staff" id="nuevo_is_staff" value="false">
+                            <input type="hidden" name="is_superuser" id="nuevo_is_superuser" value="false">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-white" data-bs-dismiss="modal"><i
+                            class="ti ti-x me-2"></i>Cancelar</button>
+                    <button type="submit" class="btn btn-primary ms-auto"><i
+                            class="ti ti-check me-2"></i>Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Editar Usuario -->
+<div class="modal modal-blur fade" id="modal-editar-usuario" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <form id="editForm" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="ti ti-edit me-2 text-primary"></i>Editar Usuario</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label required">Nombre</label>
+                            <input type="text" class="form-control" name="first_name" id="edit_first_name" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label required">Apellido</label>
+                            <input type="text" class="form-control" name="last_name" id="edit_last_name" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label required">Email</label>
+                        <input type="email" class="form-control" name="email" id="edit_email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="is_active" id="edit_is_active"
+                                value="true">
+                            <span class="form-check-label">Usuario Activo</span>
+                        </label>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Perfil de Seguridad</label>
+                        <select name="fk_perfil" id="edit_fk_perfil" class="form-select">
+                            <option value="">--- Sin Perfil ---</option>
+                            {% for p in perfiles_disponibles %}
+                            <option value="{{ p.id }}">{{ p.nombre }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-1">
+                        <label class="form-label">Nivel de Acceso (Django)</label>
+                        <div class="form-selectgroup form-selectgroup-boxes d-flex flex-column gap-2">
+                            <label class="form-selectgroup-item flex-fill">
+                                <input type="radio" name="edit_rol_radio" value="normal" class="form-selectgroup-input"
+                                    id="edit_rol_normal" onchange="setEditRol(this)">
+                                <div class="form-selectgroup-label d-flex align-items-center p-3">
+                                    <i class="ti ti-user me-2 text-secondary"></i>
+                                    <div><strong>Normal</strong>
+                                        <div class="text-muted small">Sin permisos administrativos</div>
+                                    </div>
+                                </div>
+                            </label>
+                            <label class="form-selectgroup-item flex-fill">
+                                <input type="radio" name="edit_rol_radio" value="staff" class="form-selectgroup-input"
+                                    id="edit_rol_staff" onchange="setEditRol(this)">
+                                <div class="form-selectgroup-label d-flex align-items-center p-3">
+                                    <i class="ti ti-tool me-2 text-blue"></i>
+                                    <div><strong>Staff</strong>
+                                        <div class="text-muted small">Acceso al panel de administración</div>
+                                    </div>
+                                </div>
+                            </label>
+                            <label class="form-selectgroup-item flex-fill">
+                                <input type="radio" name="edit_rol_radio" value="superuser"
+                                    class="form-selectgroup-input" id="edit_rol_superuser" onchange="setEditRol(this)">
+                                <div class="form-selectgroup-label d-flex align-items-center p-3">
+                                    <i class="ti ti-shield-check me-2 text-purple"></i>
+                                    <div><strong>Superusuario</strong>
+                                        <div class="text-muted small">Acceso total al sistema</div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <input type="hidden" name="is_staff" id="edit_is_staff_val" value="false">
+                        <input type="hidden" name="is_superuser" id="edit_is_superuser_val" value="false">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-white" data-bs-dismiss="modal"><i
+                            class="ti ti-x me-2"></i>Cancelar</button>
+                    <button type="submit" class="btn btn-primary ms-auto"><i
+                            class="ti ti-check me-2"></i>Actualizar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Cambiar Contraseña -->
+<div class="modal modal-blur fade" id="modal-cambiar-password" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-sm" role="document">
+        <div class="modal-content">
+            <form id="passwordForm" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="ti ti-key me-2 text-primary"></i>Cambiar Contraseña</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted mb-3">Cambiando contraseña de: <strong id="pwd_username"></strong></p>
+                    <div class="mb-3">
+                        <label class="form-label required">Nueva contraseña</label>
+                        <div class="input-group input-group-flat">
+                            <input type="password" class="form-control" name="new_password" id="pwd1" required>
+                            <span class="input-group-text">
+                                <a href="#" class="link-secondary"
+                                    onclick="event.preventDefault(); togglePwd('pwd1','ico_pwd1')">
+                                    <i class="ti ti-eye" id="ico_pwd1"></i>
+                                </a>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label required">Confirmar contraseña</label>
+                        <div class="input-group input-group-flat">
+                            <input type="password" class="form-control" name="confirm_password" id="pwd2" required>
+                            <span class="input-group-text">
+                                <a href="#" class="link-secondary"
+                                    onclick="event.preventDefault(); togglePwd('pwd2','ico_pwd2')">
+                                    <i class="ti ti-eye" id="ico_pwd2"></i>
+                                </a>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-white" data-bs-dismiss="modal"><i
+                            class="ti ti-x me-2"></i>Cancelar</button>
+                    <button type="submit" class="btn btn-primary ms-auto"><i
+                            class="ti ti-check me-2"></i>Cambiar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Confirmar Eliminación -->
+<div class="modal modal-blur fade" id="modal-delete-usuario" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-sm" role="document">
+        <div class="modal-content">
+            <div class="modal-body">
+                <div class="modal-title">¿Estás seguro?</div>
+                <div>Se eliminará el usuario <strong id="delete_username"></strong> permanentemente.</div>
+            </div>
+            <div class="modal-footer text-end">
+                <button type="button" class="btn btn-white me-2" data-bs-dismiss="modal"><i
+                        class="ti ti-x me-2"></i>Cancelar</button>
+                <form id="deleteForm" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-danger"><i class="ti ti-trash me-2"></i>Sí, eliminar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // --- Búsqueda y paginación ---
+    document.addEventListener("DOMContentLoaded", function () {
+        const searchInput = document.getElementById('searchInput');
+        const searchForm = document.getElementById('searchForm');
+        const perPageInput = document.querySelector('input[name="per_page"]');
+        let timeout = null;
+        if (searchInput) {
+            searchInput.addEventListener('input', function () {
+                clearTimeout(timeout);
+                timeout = setTimeout(() => { searchForm.submit(); }, 800);
+            });
+            if (searchInput.value) { searchInput.focus(); }
+        }
+        if (perPageInput) {
+            perPageInput.addEventListener('input', function () {
+                clearTimeout(timeout);
+                if (this.value && this.value > 0) {
+                    timeout = setTimeout(() => { perPageInput.closest('form').submit(); }, 800);
+                }
+            });
+        }
+    });
+
+    // --- Toggle contraseña visible/oculta ---
+    function togglePwd(inputId, iconId) {
+        const input = document.getElementById(inputId);
+        const icon = document.getElementById(iconId);
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.replace('ti-eye', 'ti-eye-off');
+        } else {
+            input.type = 'password';
+            icon.classList.replace('ti-eye-off', 'ti-eye');
+        }
+    }
+
+    // --- Lógica radio-rol (Nuevo) ---
+    function setRol(radio) {
+        document.getElementById('nuevo_is_staff').value = (radio.value === 'staff' || radio.value === 'superuser') ? 'true' : 'false';
+        document.getElementById('nuevo_is_superuser').value = (radio.value === 'superuser') ? 'true' : 'false';
+    }
+
+    // --- Lógica radio-rol (Editar) ---
+    function setEditRol(radio) {
+        document.getElementById('edit_is_staff_val').value = (radio.value === 'staff' || radio.value === 'superuser') ? 'true' : 'false';
+        document.getElementById('edit_is_superuser_val').value = (radio.value === 'superuser') ? 'true' : 'false';
+    }
+
+    // --- Abrir modal Editar ---
+    function editUsuario(id) {
+        fetch(`/api/usuarios/${id}`)
+            .then(r => r.json())
+            .then(data => {
+                document.getElementById('edit_first_name').value = data.first_name;
+                document.getElementById('edit_last_name').value = data.last_name;
+                document.getElementById('edit_email').value = data.email;
+                document.getElementById('edit_is_active').checked = data.is_active;
+                document.getElementById('edit_fk_perfil').value = data.fk_perfil || '';
+                // Rol
+                if (data.is_superuser) {
+                    document.getElementById('edit_rol_superuser').checked = true;
+                    document.getElementById('edit_is_staff_val').value = 'true';
+                    document.getElementById('edit_is_superuser_val').value = 'true';
+                } else if (data.is_staff) {
+                    document.getElementById('edit_rol_staff').checked = true;
+                    document.getElementById('edit_is_staff_val').value = 'true';
+                    document.getElementById('edit_is_superuser_val').value = 'false';
+                } else {
+                    document.getElementById('edit_rol_normal').checked = true;
+                    document.getElementById('edit_is_staff_val').value = 'false';
+                    document.getElementById('edit_is_superuser_val').value = 'false';
+                }
+                document.getElementById('editForm').action = `/administracion/usuarios/update/${id}`;
+                new bootstrap.Modal(document.getElementById('modal-editar-usuario')).show();
+            });
+    }
+
+    // --- Abrir modal Cambiar Contraseña ---
+    function changePassword(id, username) {
+        document.getElementById('pwd_username').textContent = username;
+        document.getElementById('passwordForm').action = `/administracion/usuarios/password/${id}`;
+        document.getElementById('pwd1').value = '';
+        document.getElementById('pwd2').value = '';
+        new bootstrap.Modal(document.getElementById('modal-cambiar-password')).show();
+    }
+
+    // --- Abrir modal Eliminar ---
+    function confirmDelete(id, username) {
+        document.getElementById('delete_username').textContent = username;
+        document.getElementById('deleteForm').action = `/administracion/usuarios/delete/${id}`;
+        new bootstrap.Modal(document.getElementById('modal-delete-usuario')).show();
+    }
+
+    // --- Cerrar dropdown al quitar el mouse ---
+    document.querySelectorAll('.dropdown').forEach(dropdown => {
+        dropdown.addEventListener('mouseleave', function () {
+            const toggle = this.querySelector('[data-bs-toggle="dropdown"]');
+            if (toggle) {
+                const bsDropdown = bootstrap.Dropdown.getInstance(toggle);
+                if (bsDropdown) {
+                    bsDropdown.hide();
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

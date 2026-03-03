@@ -1,0 +1,439 @@
+{% extends "base.html" %}
+
+{% block body_class %}class="page-overflow-clip"{% endblock %}
+
+
+{% block title %}Empresas - Gestión SANDOR{% endblock %}
+
+{% block extra_css %}
+<style>
+    .table-sort {
+        text-decoration: none !important;
+        color: inherit !important;
+        display: block;
+        width: 100%;
+    }
+
+    .table-sort:hover {
+        text-decoration: none !important;
+    }
+</style>
+{% endblock %}
+
+{% block page_pretitle %}Directorio{% endblock %}
+{% block page_title %}
+<i class="ti ti-building me-2 text-muted" style="font-size: 1.25rem;"></i>
+Gestión de Empresas
+{% endblock %}
+
+{% block page_actions %}
+<a href="#" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modal-empresa">
+    <i class="ti ti-plus me-2"></i>
+    Nuevo
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="row row-cards">
+    <!-- El resto del contenido sigue aquí -->
+
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body border-bottom py-3">
+                <div class="d-flex align-items-center">
+                    <div class="text-muted">
+                        <form action="/empresas" method="get" id="perPageForm" class="d-flex align-items-center">
+                            {% if search %}<input type="hidden" name="search" value="{{ search }}">{% endif %}
+                            {% if sort_by %}<input type="hidden" name="sort_by" value="{{ sort_by }}">{% endif %}
+                            {% if order %}<input type="hidden" name="order" value="{{ order }}">{% endif %}
+                            Mostrar
+                            <div class="mx-2 d-inline-block">
+                                <input type="number" name="per_page" class="form-control text-center"
+                                    value="{{ per_page }}" min="1" max="100" title="Digita la cantidad"
+                                    style="width: 70px; border-radius: 8px;">
+                            </div>
+                            entradas
+                        </form>
+                    </div>
+                    <div class="ms-auto text-muted">
+                        <form action="/empresas" method="get" class="d-flex align-items-center" id="searchForm">
+                            {% if per_page %}<input type="hidden" name="per_page" value="{{ per_page }}">{% endif %}
+                            {% if sort_by %}<input type="hidden" name="sort_by" value="{{ sort_by }}">{% endif %}
+                            {% if order %}<input type="hidden" name="order" value="{{ order }}">{% endif %}
+                            <span class="me-2">Buscar:</span>
+
+                            <!-- Buscador Estilo Odoo -->
+                            <div class="form-control d-flex align-items-center p-0 px-2"
+                                style="min-width: 300px; border-radius: 8px; cursor: text;"
+                                onclick="document.getElementById('searchInput').focus()">
+
+                                <span class="text-muted me-2">
+                                    <i class="ti ti-search"></i>
+                                </span>
+
+                                {% if search %}
+                                <span class="badge bg-blue-lt d-flex align-items-center py-1 me-2"
+                                    style="font-weight: 500;">
+                                    {{ search }}
+                                    <a href="/empresas?per_page={{ per_page }}"
+                                        class="ms-1 text-blue d-flex align-items-center" title="Quitar filtro">
+                                        <i class="ti ti-x" style="font-size: 11px;"></i>
+                                    </a>
+                                </span>
+                                {% endif %}
+
+                                <input type="text" name="search" id="searchInput" class="border-0 p-0 flex-fill"
+                                    placeholder="{% if not search %}Buscar…{% endif %}"
+                                    value="{{ '' if search else (search or '') }}" aria-label="Search"
+                                    autocomplete="off" style="outline: none; height: 36px; background: transparent;">
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table card-table table-vcenter text-nowrap datatable">
+                    <thead class="position-sticky top-0"
+                        style="z-index: 999; background-color: var(--tblr-card-bg, #fff);">
+                        <tr>
+                            <th class="w-1">
+                                <a href="/empresas?sort_by=id&order={{ 'asc' if sort_by == 'id' and order == 'desc' else 'desc' }}{% if search %}&search={{ search }}{% endif %}{% if per_page %}&per_page={{ per_page }}{% endif %}"
+                                    class="table-sort">
+                                    ID
+                                </a>
+                            </th>
+                            <th>
+                                <a href="/empresas?sort_by=empresa&order={{ 'asc' if sort_by == 'empresa' and order == 'desc' else 'desc' }}{% if search %}&search={{ search }}{% endif %}{% if per_page %}&per_page={{ per_page }}{% endif %}"
+                                    class="table-sort">
+                                    Nombre Empresa
+                                </a>
+                            </th>
+                            <th>
+                                <a href="/empresas?sort_by=nit&order={{ 'asc' if sort_by == 'nit' and order == 'desc' else 'desc' }}{% if search %}&search={{ search }}{% endif %}{% if per_page %}&per_page={{ per_page }}{% endif %}"
+                                    class="table-sort">
+                                    NIT
+                                </a>
+                            </th>
+                            <th>
+                                <a href="/empresas?sort_by=nombre_corto&order={{ 'asc' if sort_by == 'nombre_corto' and order == 'desc' else 'desc' }}{% if search %}&search={{ search }}{% endif %}{% if per_page %}&per_page={{ per_page }}{% endif %}"
+                                    class="table-sort">
+                                    Nombre Corto
+                                </a>
+                            </th>
+                            <th>
+                                <a href="/empresas?sort_by=estado&order={{ 'asc' if sort_by == 'estado' and order == 'desc' else 'desc' }}{% if search %}&search={{ search }}{% endif %}{% if per_page %}&per_page={{ per_page }}{% endif %}"
+                                    class="table-sort">
+                                    Estado
+                                </a>
+                            </th>
+                            <th class="text-center table-col-actions">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for empresa in empresas %}
+                        <tr>
+                            <td><span class="text-muted">{{ empresa.id }}</span></td>
+                            <td>{{ empresa.empresa }}</td>
+                            <td>{{ empresa.nit or '-' }}</td>
+                            <td>{{ empresa.nombre_corto or '-' }}</td>
+                            <td>
+                                {% if empresa.estado %}
+                                <span class="badge bg-success me-1"></span> Activo
+                                {% else %}
+                                <span class="badge bg-danger me-1"></span> Inactivo
+                                {% endif %}
+                            </td>
+                            <td class="text-center table-col-actions">
+                                <div class="dropdown dropstart">
+                                    <button class="btn btn-action-modern" data-bs-toggle="dropdown"
+                                        aria-expanded="false">
+                                        <i class="ti ti-dots-vertical"></i>
+                                    </button>
+                                    <div class="dropdown-menu dropdown-menu-modern dropdown-menu-arrow">
+                                        <a class="dropdown-item" href="#" onclick="editEmpresa({{ empresa.id }})">
+                                            <i class="ti ti-edit me-2"></i> Editar
+                                        </a>
+                                        <a class="dropdown-item text-danger" href="#"
+                                            onclick="confirmDelete({{ empresa.id }}, '{{ empresa.empresa|e }}')">
+                                            <i class="ti ti-trash me-2"></i> Eliminar
+                                        </a>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center py-4">
+                                <div class="text-muted">No se encontraron empresas {% if search %}con el filtro "{{
+                                    search }}"{% endif %}</div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-footer d-flex align-items-center">
+                {% set start_idx = (page - 1) * per_page + 1 %}
+                {% set end_idx = start_idx + empresas|length - 1 %}
+                <p class="m-0 text-muted">
+                    Mostrando <span>{{ start_idx if total > 0 else 0 }}</span> a <span>{{ end_idx }}</span> de <span>{{
+                        total }}</span> entradas
+                </p>
+                <ul class="pagination m-0 ms-auto">
+                    <li class="page-item {% if page == 1 %}disabled{% endif %}">
+                        <a class="page-link"
+                            href="/empresas?page={{ page - 1 }}&per_page={{ per_page }}{% if search %}&search={{ search }}{% endif %}{% if sort_by %}&sort_by={{ sort_by }}{% endif %}{% if order %}&order={{ order }}{% endif %}"
+                            tabindex="-1" aria-disabled="true">
+                            <i class="ti ti-chevron-left"></i> anterior
+                        </a>
+                    </li>
+
+                    {% set start_page = page - 2 if page > 3 else 1 %}
+                    {% set end_page = page + 2 if page < total_pages - 2 else total_pages %} {% if start_page> 1 %}
+                        <li class="page-item">
+                            <a class="page-link"
+                                href="/empresas?page=1&per_page={{ per_page }}{% if search %}&search={{ search }}{% endif %}{% if sort_by %}&sort_by={{ sort_by }}{% endif %}{% if order %}&order={{ order }}{% endif %}">1</a>
+                        </li>
+                        {% if start_page > 2 %}
+                        <li class="page-item disabled"><span class="page-link">…</span></li>
+                        {% endif %}
+                        {% endif %}
+
+                        {% for p in range(start_page, end_page + 1) %}
+                        <li class="page-item {% if p == page %}active{% endif %}">
+                            <a class="page-link"
+                                href="/empresas?page={{ p }}&per_page={{ per_page }}{% if search %}&search={{ search }}{% endif %}{% if sort_by %}&sort_by={{ sort_by }}{% endif %}{% if order %}&order={{ order }}{% endif %}">{{
+                                p }}</a>
+                        </li>
+                        {% endfor %}
+
+                        {% if end_page < total_pages %} {% if end_page < total_pages - 1 %} <li
+                            class="page-item disabled"><span class="page-link">…</span></li>
+                            {% endif %}
+                            <li class="page-item">
+                                <a class="page-link"
+                                    href="/empresas?page={{ total_pages }}&per_page={{ per_page }}{% if search %}&search={{ search }}{% endif %}{% if sort_by %}&sort_by={{ sort_by }}{% endif %}{% if order %}&order={{ order }}{% endif %}">{{
+                                    total_pages }}</a>
+                            </li>
+                            {% endif %}
+
+                            <li class="page-item {% if page >= total_pages or total_pages == 0 %}disabled{% endif %}">
+                                <a class="page-link"
+                                    href="/empresas?page={{ page + 1 }}&per_page={{ per_page }}{% if search %}&search={{ search }}{% endif %}{% if sort_by %}&sort_by={{ sort_by }}{% endif %}{% if order %}&order={{ order }}{% endif %}">
+                                    siguiente <i class="ti ti-chevron-right"></i>
+                                </a>
+                            </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Nueva Empresa -->
+<div class="modal modal-blur fade" id="modal-empresa" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <form action="/empresas/create" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="ti ti-file-plus me-2 text-primary"></i>
+                        Nueva Empresa
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label required">Nombre de la Empresa</label>
+                        <input type="text" class="form-control" name="empresa" placeholder="Ej. Mi Empresa S.A.S"
+                            required>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="mb-3">
+                                <label class="form-label">NIT</label>
+                                <input type="text" class="form-control" name="nit" placeholder="Ej. 123.456.789-0">
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="mb-3">
+                                <label class="form-label">Nombre Corto</label>
+                                <input type="text" class="form-control" name="nombre_corto" placeholder="Ej. MiEmpresa">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Estado</label>
+                        <select class="form-select" name="estado">
+                            <option value="1" selected>Activo</option>
+                            <option value="0">Inactivo</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-white" data-bs-dismiss="modal">
+                        <i class="ti ti-x me-2"></i>
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-primary ms-auto">
+                        <i class="ti ti-check me-2"></i>
+                        Guardar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Edición -->
+<div class="modal modal-blur fade" id="modal-edit-empresa" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <form id="editForm" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="ti ti-edit me-2 text-primary"></i>
+                        Editar Empresa
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label required">Nombre de la Empresa</label>
+                        <input type="text" class="form-control" name="empresa" id="edit_empresa" required>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="mb-3">
+                                <label class="form-label">NIT</label>
+                                <input type="text" class="form-control" name="nit" id="edit_nit">
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="mb-3">
+                                <label class="form-label">Nombre Corto</label>
+                                <input type="text" class="form-control" name="nombre_corto" id="edit_nombre_corto">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Estado</label>
+                        <select class="form-select" name="estado" id="edit_estado">
+                            <option value="1">Activo</option>
+                            <option value="0">Inactivo</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-white" data-bs-dismiss="modal">
+                        <i class="ti ti-x me-2"></i>
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-primary ms-auto">
+                        <i class="ti ti-check me-2"></i>
+                        Actualizar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Confirmación Eliminación -->
+<div class="modal modal-blur fade" id="modal-delete-empresa" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-sm" role="document">
+        <div class="modal-content">
+            <div class="modal-body">
+                <div class="modal-title">¿Estás seguro?</div>
+                <div>Si continúas, eliminarás la empresa <strong id="delete_empresa_name"></strong> permanentemente.
+                </div>
+            </div>
+            <div class="modal-footer text-end">
+                <button type="button" class="btn btn-white me-2" data-bs-dismiss="modal">
+                    <i class="ti ti-x me-2"></i>
+                    Cancelar
+                </button>
+                <form id="deleteForm" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="ti ti-trash me-2"></i>
+                        Sí, eliminar
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const searchInput = document.getElementById('searchInput');
+        const searchForm = document.getElementById('searchForm');
+        const perPageInput = document.querySelector('input[name="per_page"]');
+        let timeout = null;
+
+        // Lógica para el buscador
+        if (searchInput) {
+            searchInput.addEventListener('input', function () {
+                clearTimeout(timeout);
+                timeout = setTimeout(() => {
+                    searchForm.submit();
+                }, 800);
+            });
+
+            if (searchInput.value) {
+                searchInput.focus();
+                const length = searchInput.value.length;
+                searchInput.setSelectionRange(length, length);
+            }
+        }
+
+        // Lógica para el per_page digitado
+        if (perPageInput) {
+            perPageInput.addEventListener('input', function () {
+                clearTimeout(timeout);
+                if (this.value && this.value > 0) {
+                    timeout = setTimeout(() => {
+                        perPageInput.closest('form').submit();
+                    }, 800);
+                }
+            });
+
+            perPageInput.addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    this.closest('form').submit();
+                }
+            });
+        }
+    });
+
+    // Función para cargar datos en el modal de edición
+    function editEmpresa(id) {
+        fetch(`/api/empresas/${id}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    alert(data.error);
+                    return;
+                }
+                document.getElementById('edit_empresa').value = data.empresa;
+                document.getElementById('edit_nit').value = data.nit || '';
+                document.getElementById('edit_nombre_corto').value = data.nombre_corto || '';
+                document.getElementById('edit_estado').value = data.estado ? "1" : "0";
+                document.getElementById('editForm').action = `/empresas/update/${id}`;
+
+                const modal = new bootstrap.Modal(document.getElementById('modal-edit-empresa'));
+                modal.show();
+            });
+    }
+
+    // Función para confirmar eliminación
+    function confirmDelete(id, name) {
+        document.getElementById('delete_empresa_name').textContent = name;
+        document.getElementById('deleteForm').action = `/empresas/delete/${id}`;
+        const modal = new bootstrap.Modal(document.getElementById('modal-delete-empresa'));
+        modal.show();
+    }
+</script>
+{% endblock %}

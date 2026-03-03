@@ -1,0 +1,540 @@
+{% extends "base.html" %}
+
+{% block body_class %}class="page-overflow-clip"{% endblock %}
+
+
+{% block title %}Contratos (Clientes) - Gestión SANDOR{% endblock %}
+
+{% block extra_css %}
+<style>
+    .table-sort {
+        text-decoration: none !important;
+        color: inherit !important;
+        display: block;
+        width: 100%;
+    }
+
+    .table-sort:hover {
+        text-decoration: none !important;
+    }
+
+    /* TomSelect Styles - Sincronizado con Perfiles Laborales */
+    .ts-wrapper.form-select,
+    .ts-control {
+        width: 100% !important;
+        min-height: 2.25rem;
+        padding-top: 0.3125rem;
+        padding-bottom: 0.3125rem;
+    }
+
+    .ts-control>input {
+        font-size: 0.875rem !important;
+    }
+
+    .ts-dropdown {
+        z-index: 2000 !important;
+    }
+</style>
+<link href="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/css/tom-select.bootstrap5.min.css" rel="stylesheet">
+{% endblock %}
+
+{% block page_pretitle %}Configuración{% endblock %}
+{% block page_title %}
+<i class="ti ti-file-description me-2 text-muted" style="font-size: 1.25rem;"></i>
+Contratos (Clientes)
+{% endblock %}
+
+{% block page_actions %}
+<a href="#" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modal-contrato">
+    <i class="ti ti-plus me-2"></i>
+    Nuevo
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="row row-cards">
+    <!-- El resto del contenido sigue aquí -->
+
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body border-bottom py-3">
+                <div class="d-flex align-items-center">
+                    <div class="text-muted">
+                        <form action="/contratos" method="get" id="perPageForm" class="d-flex align-items-center">
+                            {% if search %}<input type="hidden" name="search" value="{{ search }}">{% endif %}
+                            {% if sort_by %}<input type="hidden" name="sort_by" value="{{ sort_by }}">{% endif %}
+                            {% if order %}<input type="hidden" name="order" value="{{ order }}">{% endif %}
+                            Mostrar
+                            <div class="mx-2 d-inline-block">
+                                <input type="number" name="per_page" class="form-control text-center"
+                                    value="{{ per_page }}" min="1" max="100" title="Digita la cantidad"
+                                    style="width: 70px; border-radius: 8px;">
+                            </div>
+                            entradas
+                        </form>
+                    </div>
+                    <div class="ms-auto text-muted">
+                        <form action="/contratos" method="get" class="d-flex align-items-center" id="searchForm">
+                            {% if per_page %}<input type="hidden" name="per_page" value="{{ per_page }}">{% endif %}
+                            {% if sort_by %}<input type="hidden" name="sort_by" value="{{ sort_by }}">{% endif %}
+                            {% if order %}<input type="hidden" name="order" value="{{ order }}">{% endif %}
+                            <span class="me-2">Buscar:</span>
+
+                            <div class="form-control d-flex align-items-center p-0 px-2"
+                                style="min-width: 300px; border-radius: 8px; cursor: text;"
+                                onclick="document.getElementById('searchInput').focus()">
+
+                                <span class="text-muted me-2">
+                                    <i class="ti ti-search"></i>
+                                </span>
+
+                                {% if search %}
+                                <span class="badge bg-blue-lt d-flex align-items-center py-1 me-2"
+                                    style="font-weight: 500;">
+                                    {{ search }}
+                                    <a href="/contratos?per_page={{ per_page }}"
+                                        class="ms-1 text-blue d-flex align-items-center" title="Quitar filtro">
+                                        <i class="ti ti-x" style="font-size: 11px;"></i>
+                                    </a>
+                                </span>
+                                {% endif %}
+
+                                <input type="text" name="search" id="searchInput" class="border-0 p-0 flex-fill"
+                                    placeholder="{% if not search %}Buscar…{% endif %}"
+                                    value="{{ '' if search else (search or '') }}" aria-label="Search"
+                                    autocomplete="off" style="outline: none; height: 36px; background: transparent;">
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table card-table table-vcenter text-nowrap datatable">
+                    <thead class="position-sticky top-0"
+                        style="z-index: 999; background-color: var(--tblr-card-bg, #fff);">
+                        <tr>
+                            <th class="w-1">
+                                <a href="/contratos?sort_by=id&order={{ 'asc' if sort_by == 'id' and order == 'desc' else 'desc' }}{% if search %}&search={{ search }}{% endif %}{% if per_page %}&per_page={{ per_page }}{% endif %}"
+                                    class="table-sort">
+                                    ID
+                                </a>
+                            </th>
+                            <th>
+                                <a href="/contratos?sort_by=contrato&order={{ 'asc' if sort_by == 'contrato' and order == 'desc' else 'desc' }}{% if search %}&search={{ search }}{% endif %}{% if per_page %}&per_page={{ per_page }}{% endif %}"
+                                    class="table-sort">
+                                    Contrato / Empresa
+                                </a>
+                            </th>
+                            <th>Nombre Corto</th>
+                            <th>Sector</th>
+                            <th>Inicio</th>
+                            <th>Fin</th>
+                            <th class="text-center table-col-actions">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for contrato in contratos %}
+                        <tr>
+                            <td><span class="text-muted">{{ contrato.id }}</span></td>
+                            <td>
+                                <div>{{ contrato.contrato }}</div>
+                                <div class="text-muted small">{{ contrato.empresa.nombre_corto if contrato.empresa else
+                                    'S.E.' }}</div>
+                            </td>
+                            <td>{{ contrato.nombre_corto or '-' }}</td>
+                            <td>{{ contrato.sector_economico or '-' }}</td>
+                            <td>{{ contrato.fecha_iniciacion_contrato or '-' }}</td>
+                            <td>{{ contrato.fecha_terminacion_contrato or '-' }}</td>
+                            <td class="text-center table-col-actions">
+                                <div class="dropdown dropstart">
+                                    <button class="btn btn-action-modern" data-bs-toggle="dropdown"
+                                        aria-expanded="false">
+                                        <i class="ti ti-dots-vertical"></i>
+                                    </button>
+                                    <div class="dropdown-menu dropdown-menu-modern dropdown-menu-arrow">
+                                        <a class="dropdown-item" href="#" onclick="editContrato({{ contrato.id }})">
+                                            <i class="ti ti-edit me-2"></i> Editar
+                                        </a>
+                                        <a class="dropdown-item text-danger" href="#"
+                                            onclick="confirmDelete({{ contrato.id }}, '{{ contrato.contrato|e }}')">
+                                            <i class="ti ti-trash me-2"></i> Eliminar
+                                        </a>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center py-4">
+                                <div class="text-muted">No se encontraron contratos {% if search %}con el filtro "{{
+                                    search }}"{% endif %}</div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-footer d-flex align-items-center">
+                {% set start_idx = (page - 1) * per_page + 1 %}
+                {% set end_idx = start_idx + contratos|length - 1 %}
+                <p class="m-0 text-muted">
+                    Mostrando <span>{{ start_idx if total > 0 else 0 }}</span> a <span>{{ end_idx }}</span> de <span>{{
+                        total }}</span> entradas
+                </p>
+                <ul class="pagination m-0 ms-auto">
+                    <li class="page-item {% if page == 1 %}disabled{% endif %}">
+                        <a class="page-link"
+                            href="/contratos?page={{ page - 1 }}&per_page={{ per_page }}{% if search %}&search={{ search }}{% endif %}{% if sort_by %}&sort_by={{ sort_by }}{% endif %}{% if order %}&order={{ order }}{% endif %}"
+                            tabindex="-1" aria-disabled="true">
+                            <i class="ti ti-chevron-left"></i> anterior
+                        </a>
+                    </li>
+
+                    {% set start_page = page - 2 if page > 3 else 1 %}
+                    {% set end_page = page + 2 if page < total_pages - 2 else total_pages %} {% if start_page> 1 %}
+                        <li class="page-item">
+                            <a class="page-link"
+                                href="/contratos?page=1&per_page={{ per_page }}{% if search %}&search={{ search }}{% endif %}{% if sort_by %}&sort_by={{ sort_by }}{% endif %}{% if order %}&order={{ order }}{% endif %}">1</a>
+                        </li>
+                        {% if start_page > 2 %}
+                        <li class="page-item disabled"><span class="page-link">…</span></li>
+                        {% endif %}
+                        {% endif %}
+
+                        {% for p in range(start_page, end_page + 1) %}
+                        <li class="page-item {% if p == page %}active{% endif %}">
+                            <a class="page-link"
+                                href="/contratos?page={{ p }}&per_page={{ per_page }}{% if search %}&search={{ search }}{% endif %}{% if sort_by %}&sort_by={{ sort_by }}{% endif %}{% if order %}&order={{ order }}{% endif %}">{{
+                                p }}</a>
+                        </li>
+                        {% endfor %}
+
+                        {% if end_page < total_pages %} {% if end_page < total_pages - 1 %} <li
+                            class="page-item disabled"><span class="page-link">…</span></li>
+                            {% endif %}
+                            <li class="page-item">
+                                <a class="page-link"
+                                    href="/contratos?page={{ total_pages }}&per_page={{ per_page }}{% if search %}&search={{ search }}{% endif %}{% if sort_by %}&sort_by={{ sort_by }}{% endif %}{% if order %}&order={{ order }}{% endif %}">{{
+                                    total_pages }}</a>
+                            </li>
+                            {% endif %}
+
+                            <li class="page-item {% if page >= total_pages or total_pages == 0 %}disabled{% endif %}">
+                                <a class="page-link"
+                                    href="/contratos?page={{ page + 1 }}&per_page={{ per_page }}{% if search %}&search={{ search }}{% endif %}{% if sort_by %}&sort_by={{ sort_by }}{% endif %}{% if order %}&order={{ order }}{% endif %}">
+                                    siguiente <i class="ti ti-chevron-right"></i>
+                                </a>
+                            </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Nuevo Contrato -->
+<div class="modal modal-blur fade" id="modal-contrato" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <form action="/contratos/create" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="ti ti-file-plus me-2 text-primary"></i>
+                        Nuevo Contrato
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="mb-3">
+                                <label class="form-label required">Contrato</label>
+                                <input type="text" class="form-control" name="contrato"
+                                    placeholder="Nombre o número del contrato" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="mb-3">
+                                <label class="form-label">Nombre Corto</label>
+                                <input type="text" class="form-control" name="nombre_corto">
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="mb-3">
+                                <label class="form-label required">Empresa</label>
+                                <select class="form-select" name="fk_empresa" id="new_fk_empresa" required>
+                                    <option value="">Seleccione</option>
+                                    {% for empresa in empresas %}
+                                    <option value="{{ empresa.id }}">{{ empresa.empresa }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Dirección</label>
+                        <input type="text" class="form-control" name="direccion">
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="mb-3">
+                                <label class="form-label">Fecha Inicio</label>
+                                <div class="input-group">
+                                    <input type="date" class="form-control" name="fecha_iniciacion_contrato">
+                                    <span class="input-group-text"><i class="ti ti-calendar"></i></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="mb-3">
+                                <label class="form-label">Fecha Finalización</label>
+                                <div class="input-group">
+                                    <input type="date" class="form-control" name="fecha_terminacion_contrato">
+                                    <span class="input-group-text"><i class="ti ti-calendar"></i></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="mb-3">
+                                <label class="form-label">Sector Económico</label>
+                                <select class="form-select" name="sector_economico">
+                                    <option value="">Seleccione</option>
+                                    <option value="Privado">Privado</option>
+                                    <option value="Público">Público</option>
+                                    <option value="Mixto">Mixto</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Obra - Duración</label>
+                        <textarea class="form-control" name="nombre_completo" rows="3"
+                            placeholder="Descripción de la obra o duración"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-white" data-bs-dismiss="modal">
+                        <i class="ti ti-x me-2"></i>
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-primary ms-auto">
+                        <i class="ti ti-check me-2"></i>
+                        Guardar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Edición -->
+<div class="modal modal-blur fade" id="modal-edit-contrato" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <form id="editForm" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="ti ti-edit me-2 text-primary"></i>
+                        Editar Contrato
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="mb-3">
+                                <label class="form-label required">Contrato</label>
+                                <input type="text" class="form-control" name="contrato" id="edit_contrato" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="mb-3">
+                                <label class="form-label">Nombre Corto</label>
+                                <input type="text" class="form-control" name="nombre_corto" id="edit_nombre_corto">
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="mb-3">
+                                <label class="form-label required">Empresa</label>
+                                <select class="form-select" name="fk_empresa" id="edit_fk_empresa" required>
+                                    <option value="">Seleccione</option>
+                                    {% for empresa in empresas %}
+                                    <option value="{{ empresa.id }}">{{ empresa.empresa }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Dirección</label>
+                        <input type="text" class="form-control" name="direccion" id="edit_direccion">
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="mb-3">
+                                <label class="form-label">Fecha Inicio</label>
+                                <div class="input-group">
+                                    <input type="date" class="form-control" name="fecha_iniciacion_contrato"
+                                        id="edit_fecha_inicio">
+                                    <span class="input-group-text"><i class="ti ti-calendar"></i></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="mb-3">
+                                <label class="form-label">Fecha Finalización</label>
+                                <div class="input-group">
+                                    <input type="date" class="form-control" name="fecha_terminacion_contrato"
+                                        id="edit_fecha_fin">
+                                    <span class="input-group-text"><i class="ti ti-calendar"></i></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="mb-3">
+                                <label class="form-label">Sector Económico</label>
+                                <select class="form-select" name="sector_economico" id="edit_sector">
+                                    <option value="">Seleccione</option>
+                                    <option value="Privado">Privado</option>
+                                    <option value="Público">Público</option>
+                                    <option value="Mixto">Mixto</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Obra - Duración</label>
+                        <textarea class="form-control" name="nombre_completo" id="edit_nombre_completo"
+                            rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-white" data-bs-dismiss="modal">
+                        <i class="ti ti-x me-2"></i>
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-primary ms-auto">
+                        <i class="ti ti-check me-2"></i>
+                        Actualizar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Confirmación Eliminación -->
+<div class="modal modal-blur fade" id="modal-delete-contrato" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-sm" role="document">
+        <div class="modal-content">
+            <div class="modal-body">
+                <div class="modal-title">¿Estás seguro?</div>
+                <div>Si continúas, eliminarás el contrato <strong id="delete_contrato_name"></strong> permanentemente.
+                </div>
+            </div>
+            <div class="modal-footer text-end">
+                <button type="button" class="btn btn-white me-2" data-bs-dismiss="modal">
+                    <i class="ti ti-x me-2"></i>
+                    Cancelar
+                </button>
+                <form id="deleteForm" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="ti ti-trash me-2"></i>
+                        Sí, eliminar
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/js/tom-select.complete.min.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const searchInput = document.getElementById('searchInput');
+        const searchForm = document.getElementById('searchForm');
+        const perPageInput = document.querySelector('input[name="per_page"]');
+        let timeout = null;
+
+        if (searchInput) {
+            searchInput.addEventListener('input', function () {
+                clearTimeout(timeout);
+                timeout = setTimeout(() => {
+                    searchForm.submit();
+                }, 800);
+            });
+            if (searchInput.value) {
+                searchInput.focus();
+                const length = searchInput.value.length;
+                searchInput.setSelectionRange(length, length);
+            }
+        }
+
+        if (perPageInput) {
+            perPageInput.addEventListener('input', function () {
+                clearTimeout(timeout);
+                if (this.value && this.value > 0) {
+                    timeout = setTimeout(() => {
+                        perPageInput.closest('form').submit();
+                    }, 800);
+                }
+            });
+        }
+    });
+
+    // Inicializar TomSelect para Empresa en Nuevo y Edit
+    let tsNewEmpresa, tsEditEmpresa;
+    document.addEventListener("DOMContentLoaded", function () {
+        const config = {
+            create: false,
+            sortField: { field: "text", order: "asc" },
+            plugins: ['dropdown_input']
+        };
+
+        tsNewEmpresa = new TomSelect("#new_fk_empresa", config);
+        tsEditEmpresa = new TomSelect("#edit_fk_empresa", config);
+    });
+
+    function editContrato(id) {
+        fetch(`/api/contratos/${id}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    alert(data.error);
+                    return;
+                }
+                document.getElementById('edit_contrato').value = data.contrato || '';
+                document.getElementById('edit_nombre_corto').value = data.nombre_corto || '';
+                document.getElementById('edit_fk_empresa').value = data.fk_empresa || '';
+                if (tsEditEmpresa) tsEditEmpresa.setValue(data.fk_empresa || '');
+
+                document.getElementById('edit_nombre_completo').value = data.nombre_completo || '';
+                document.getElementById('edit_direccion').value = data.direccion || '';
+                document.getElementById('edit_fecha_inicio').value = data.fecha_iniciacion_contrato || '';
+                document.getElementById('edit_fecha_fin').value = data.fecha_terminacion_contrato || '';
+                document.getElementById('edit_sector').value = data.sector_economico || '';
+
+                document.getElementById('editForm').action = `/contratos/update/${id}`;
+
+                const modal = new bootstrap.Modal(document.getElementById('modal-edit-contrato'));
+                modal.show();
+            });
+    }
+
+    function confirmDelete(id, name) {
+        document.getElementById('delete_contrato_name').textContent = name;
+        document.getElementById('deleteForm').action = `/contratos/delete/${id}`;
+        const modal = new bootstrap.Modal(document.getElementById('modal-delete-contrato'));
+        modal.show();
+    }
+</script>
+{% endblock %}

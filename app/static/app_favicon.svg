@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="173.83 10.99 204.33 428.01">
+  <defs>
+    <style>
+      .cls-1 {
+        mix-blend-mode: multiply;
+        opacity: .2;
+      }
+
+      .cls-2 {
+        fill: #1d1d1b;
+      }
+
+      .cls-3 {
+        isolation: isolate;
+      }
+
+      .cls-4 {
+        fill: url(#Degradado_sin_nombre_5);
+      }
+
+      .cls-5 {
+        fill: url(#Degradado_sin_nombre_4);
+      }
+
+      .cls-6 {
+        fill: url(#Degradado_sin_nombre_3);
+      }
+
+      .cls-7 {
+        fill: url(#Degradado_sin_nombre_31);
+      }
+
+      .cls-8 {
+        fill: #004387;
+        font-size: 75.7px;
+      }
+
+      .cls-8, .cls-9 {
+        font-family: NUSAR-Regular, NUSAR;
+      }
+
+      .cls-9 {
+        fill: #0069b3;
+        font-size: 117.45px;
+      }
+
+      .cls-10 {
+        letter-spacing: -.02em;
+      }
+
+      .cls-11 {
+        letter-spacing: -.05em;
+      }
+
+      .cls-12 {
+        letter-spacing: -.05em;
+      }
+
+      .cls-13 {
+        letter-spacing: -.05em;
+      }
+
+      .cls-14 {
+        letter-spacing: -.04em;
+      }
+
+      .cls-15 {
+        letter-spacing: -.04em;
+      }
+    </style>
+    <linearGradient id="Degradado_sin_nombre_5" data-name="Degradado sin nombre 5" x1="223.51" y1="85.29" x2="293.53" y2="85.29" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#004387"/>
+      <stop offset="0.11" stop-color="#075193"/>
+      <stop offset="0.51" stop-color="#2080bc"/>
+      <stop offset="0.82" stop-color="#2f9dd6"/>
+      <stop offset="1" stop-color="#35a8e0"/>
+    </linearGradient>
+    <linearGradient id="Degradado_sin_nombre_31" data-name="Degradado sin nombre 31" x1="222.78" y1="122.93" x2="280.01" y2="122.93" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1d70b7"/>
+      <stop offset="1" stop-color="#5bc4f1"/>
+    </linearGradient>
+    <linearGradient id="Degradado_sin_nombre_4" data-name="Degradado sin nombre 4" x1="-6953.85" y1="-8780.63" x2="-6883.83" y2="-8780.63" gradientTransform="translate(-6595.44 -8652.17) rotate(-179.83)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#063"/>
+      <stop offset="0.04" stop-color="#0e6e2f"/>
+      <stop offset="0.22" stop-color="#3e8924"/>
+      <stop offset="0.38" stop-color="#66a01b"/>
+      <stop offset="0.55" stop-color="#85b214"/>
+      <stop offset="0.71" stop-color="#9cbe0f"/>
+      <stop offset="0.86" stop-color="#a9c60c"/>
+      <stop offset="1" stop-color="#aec90b"/>
+    </linearGradient>
+    <linearGradient id="Degradado_sin_nombre_3" data-name="Degradado sin nombre 3" x1="-6954.58" y1="-8742.99" x2="-6897.35" y2="-8742.99" gradientTransform="translate(-6595.44 -8652.17) rotate(-179.83)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#39a935"/>
+      <stop offset="0.02" stop-color="#3faa32"/>
+      <stop offset="0.19" stop-color="#6fb923"/>
+      <stop offset="0.37" stop-color="#96c516"/>
+      <stop offset="0.54" stop-color="#b5ce0c"/>
+      <stop offset="0.7" stop-color="#cbd505"/>
+      <stop offset="0.86" stop-color="#d8d901"/>
+      <stop offset="1" stop-color="#dddb00"/>
+    </linearGradient>
+  </defs>
+  <g class="cls-3">
+    <g id="Capa_1" data-name="Capa 1">
+      <g>
+        <g transform="matrix(1.844429, 0, 0, 2.044396, -237.083786, -27.899143)" style="">
+          <g class="cls-1">
+            <g>
+              <path class="cls-2" d="M283.52,32l-51.24,67.25s-18.18,26.71-.08,59.41c11.36,19.33,59.56-14.11,34.24-27.39-17.16-9-12.15-22.96,2.24-35.57,10.03-8.79,16.97-17.45,16.97-17.45,20.4-26.12-2.13-46.25-2.13-46.25Z"/>
+              <path class="cls-2" d="M280.64,144.66c1.3,10.22-27.86,40.39-41.75,24.21,0,0-30.41-33.56-5.85-70.61,0,0-10.3,18.75,23.03,28.47,10.13,3.07,23.53,9.73,24.58,17.93Z"/>
+            </g>
+            <g>
+              <path class="cls-2" d="M273.22,228.38l51.44-67.09s18.26-26.66.26-59.41c-11.3-19.37-59.6,13.93-34.32,27.28,17.13,9.05,12.08,23-2.35,35.56-10.05,8.76-17.02,17.39-17.02,17.39-20.47,26.06,2,46.26,2,46.26Z"/>
+              <path class="cls-2" d="M276.44,115.72c-1.27-10.23,27.98-40.31,41.82-24.08,0,0,30.31,33.65,5.64,70.62,0,0,10.35-18.72-22.94-28.54-10.13-3.1-23.5-9.8-24.52-18Z"/>
+            </g>
+          </g>
+          <g>
+            <g>
+              <path class="cls-4" d="M282.85,19.02l-51.24,67.25s-18.18,26.71-.08,59.41c11.36,19.33,59.56-14.11,34.24-27.39-17.16-9-12.15-22.96,2.24-35.57,10.03-8.79,16.97-17.45,16.97-17.45,20.4-26.12-2.13-46.25-2.13-46.25Z"/>
+              <path class="cls-7" d="M279.97,131.68c1.3,10.22-27.86,40.39-41.75,24.21,0,0-30.41-33.56-5.85-70.61,0,0-10.3,18.75,23.03,28.47,10.13,3.07,23.53,9.73,24.58,17.93Z"/>
+            </g>
+            <g>
+              <path class="cls-5" d="M272.55,215.4l51.44-67.09s18.26-26.66.26-59.41c-11.3-19.37-59.6,13.93-34.32,27.28,17.13,9.05,12.08,23-2.35,35.56-10.05,8.76-17.02,17.39-17.02,17.39-20.47,26.06,2,46.26,2,46.26Z"/>
+              <path class="cls-6" d="M275.77,102.74c-1.27-10.23,27.98-40.31,41.82-24.08,0,0,30.31,33.65,5.64,70.62,0,0,10.35-18.72-22.94-28.54-10.13-3.1-23.5-9.8-24.52-18Z"/>
+            </g>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

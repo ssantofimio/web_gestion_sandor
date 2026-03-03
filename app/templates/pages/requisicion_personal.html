@@ -1,0 +1,297 @@
+{% extends "base.html" %}
+
+{% block title %}Requisición de Personal - Gestión SANDOR{% endblock %}
+{% block body_class %}class="page-overflow-clip"{% endblock %}
+
+{% block extra_css %}
+<style>
+    .table-sort {
+        text-decoration: none !important;
+        color: inherit !important;
+        display: block;
+        width: 100%;
+    }
+
+    .table-sort:hover {
+        text-decoration: none !important;
+    }
+</style>
+{% endblock %}
+
+{% block page_pretitle %}Gestión Humana{% endblock %}
+{% block page_title %}
+<i class="ti ti-user-plus me-2 text-muted" style="font-size: 1.25rem;"></i>
+Requisición de Personal
+{% endblock %}
+
+{% block page_actions %}
+<a href="/gestion_humana/requisiciones/nueva" class="btn btn-primary">
+    <i class="ti ti-plus me-2"></i>
+    Nuevo
+</a>
+{% endblock %}
+
+{% block content %}
+{% if request.query_params.get('error') == 'has_dependencies' %}
+<div class="alert alert-danger alert-dismissible animate__animated animate__fadeInDown" role="alert">
+    <div class="d-flex">
+        <div>
+            <i class="ti ti-alert-circle me-3 text-danger" style="font-size: 1.5rem;"></i>
+        </div>
+        <div>
+            <h4 class="alert-title text-danger">Acción denegada!</h4>
+            <div class="text-secondary">No se puede eliminar la requisición porque tiene sedes, movimientos o candidatos
+                asociados. Debe
+                eliminarlos primero directamente en la requisición.</div>
+        </div>
+    </div>
+    <a class="btn-close" data-bs-dismiss="alert" aria-label="close"></a>
+</div>
+{% endif %}
+
+<div class="row row-cards">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body border-bottom py-3">
+                <div class="d-flex align-items-center">
+                    <div class="text-muted">
+                        <form action="/gestion_humana/requisiciones" method="get" id="perPageForm"
+                            class="d-flex align-items-center">
+                            {% if search %}<input type="hidden" name="search" value="{{ search }}">{% endif %}
+                            Mostrar
+                            <div class="mx-2 d-inline-block">
+                                <input type="number" name="per_page" class="form-control text-center"
+                                    value="{{ per_page }}" min="1" max="100" style="width: 70px; border-radius: 8px;">
+                            </div>
+                            entradas
+                        </form>
+                    </div>
+                    <div class="ms-auto text-muted">
+                        <form action="/gestion_humana/requisiciones" method="get" class="d-flex align-items-center"
+                            id="searchForm">
+                            {% if per_page %}<input type="hidden" name="per_page" value="{{ per_page }}">{% endif %}
+                            <span class="me-2">Buscar:</span>
+                            <div class="form-control d-flex align-items-center p-0 px-2"
+                                style="min-width: 300px; border-radius: 8px; cursor: text;"
+                                onclick="document.getElementById('searchInput').focus()">
+                                <span class="text-muted me-2"><i class="ti ti-search"></i></span>
+                                {% if search %}
+                                <span class="badge bg-blue-lt d-flex align-items-center py-1 me-2"
+                                    style="font-weight: 500;">
+                                    {{ search }}
+                                    <a href="/gestion_humana/requisiciones?per_page={{ per_page }}"
+                                        class="ms-1 text-blue d-flex align-items-center" title="Quitar filtro">
+                                        <i class="ti ti-x" style="font-size: 11px;"></i>
+                                    </a>
+                                </span>
+                                {% endif %}
+                                <input type="text" name="search" id="searchInput" class="border-0 p-0 flex-fill"
+                                    placeholder="{% if not search %}Buscar…{% endif %}"
+                                    value="{{ '' if search else (search or '') }}" aria-label="Search"
+                                    autocomplete="off" style="outline: none; height: 36px; background: transparent;">
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table card-table table-vcenter text-nowrap datatable">
+                    <thead class="position-sticky top-0"
+                        style="z-index: 999; background-color: var(--tblr-card-bg, #fff);">
+                        <tr>
+                            <th class="w-1">
+                                <a href="/gestion_humana/requisiciones?sort_by=id&order={{ 'asc' if sort_by == 'id' and order == 'desc' else 'desc' }}{% if search %}&search={{ search }}{% endif %}{% if per_page %}&per_page={{ per_page }}{% endif %}"
+                                    class="table-sort">
+                                    ID
+                                </a>
+                            </th>
+                            <th>Perfil</th>
+                            <th>Contrato</th>
+                            <th>
+                                <a href="/gestion_humana/requisiciones?sort_by=cantidad&order={{ 'asc' if sort_by == 'cantidad' and order == 'desc' else 'desc' }}{% if search %}&search={{ search }}{% endif %}{% if per_page %}&per_page={{ per_page }}{% endif %}"
+                                    class="table-sort">
+                                    Cantidad
+                                </a>
+                            </th>
+                            <th>
+                                <a href="/gestion_humana/requisiciones?sort_by=salario&order={{ 'asc' if sort_by == 'salario' and order == 'desc' else 'desc' }}{% if search %}&search={{ search }}{% endif %}{% if per_page %}&per_page={{ per_page }}{% endif %}"
+                                    class="table-sort">
+                                    Salario
+                                </a>
+                            </th>
+                            <th>Ciudad</th>
+                            <th>Sedes</th>
+                            <th class="text-center table-col-actions">Acciones</th>
+
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for req in requisiciones %}
+                        <tr>
+                            <td><span class="text-muted">{{ req.id }}</span></td>
+                            <td>{{ req.perfil.perfil if req.perfil else 'N/A' }}</td>
+                            <td>{{ req.perfil.contrato.nombre_corto if req.perfil and req.perfil.contrato else 'N/A' }}
+                            </td>
+                            <td>{{ req.cantidad_requerida }}</td>
+                            <td>${{ "{:,.0f}".format(req.salario or 0) }}</td>
+                            <td>{{ req.municipio.nombre_completo if req.municipio else 'N/A' }}</td>
+                            <td>
+                                {% if req.localizaciones %}
+                                <span class="badge bg-blue-lt"
+                                    title="{{ req.localizaciones|map(attribute='sede')|map(attribute='name')|join(', ') }}">
+                                    {{ req.localizaciones|length }} sedes
+                                </span>
+                                {% else %}
+                                <span class="text-muted">Ninguna</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center table-col-actions">
+                                <div class="dropdown dropstart">
+                                    <button class="btn btn-action-modern" data-bs-toggle="dropdown"
+                                        aria-expanded="false">
+                                        <i class="ti ti-dots-vertical"></i>
+                                    </button>
+                                    <div class="dropdown-menu dropdown-menu-modern dropdown-menu-arrow">
+                                        <a class="dropdown-item"
+                                            href="/gestion_humana/requisiciones/editar/{{ req.id }}">
+                                            <i class="ti ti-edit me-2 text-muted"></i>
+                                            Editar
+                                        </a>
+                                        <div class="dropdown-divider"></div>
+                                        <a class="dropdown-item text-danger" href="#"
+                                            onclick="confirmDelete({{ req.id }}, '{{ req.id }}')">
+                                            <i class="ti ti-trash me-2"></i>
+                                            Eliminar
+                                        </a>
+                                    </div>
+                                </div>
+                            </td>
+
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center py-4">
+                                <div class="text-muted">No se encontraron requisiciones {% if search %}con el filtro "{{
+                                    search }}"{% endif %}</div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-footer d-flex align-items-center">
+                {% set start_idx = (page - 1) * per_page + 1 %}
+                {% set end_idx = start_idx + requisiciones|length - 1 %}
+                <p class="m-0 text-muted">
+                    Mostrando <span>{{ start_idx if total > 0 else 0 }}</span> a <span>{{ end_idx }}</span> de <span>{{
+                        total }}</span> entradas
+                </p>
+                <ul class="pagination m-0 ms-auto">
+                    <li class="page-item {% if page == 1 %}disabled{% endif %}">
+                        <a class="page-link"
+                            href="/gestion_humana/requisiciones?page={{ page - 1 }}&per_page={{ per_page }}{% if search %}&search={{ search }}{% endif %}{% if sort_by %}&sort_by={{ sort_by }}{% endif %}{% if order %}&order={{ order }}{% endif %}"
+                            tabindex="-1" aria-disabled="true">
+                            <i class="ti ti-chevron-left"></i> anterior
+                        </a>
+                    </li>
+                    {% set start_page = page - 2 if page - 2 > 0 else 1 %}
+                    {% set end_page = start_page + 4 if start_page + 4 <= total_pages else total_pages %} {% set
+                        start_page=end_page - 4 if end_page - 4> 0 else 1 %}
+
+                        {% if start_page > 1 %}
+                        <li class="page-item">
+                            <a class="page-link"
+                                href="/gestion_humana/requisiciones?page=1&per_page={{ per_page }}{% if search %}&search={{ search }}{% endif %}{% if sort_by %}&sort_by={{ sort_by }}{% endif %}{% if order %}&order={{ order }}{% endif %}">1</a>
+                        </li>
+                        {% if start_page > 2 %}<li class="page-item disabled"><span class="page-link">...</span></li>{%
+                        endif %}
+                        {% endif %}
+
+                        {% for p in range(start_page, end_page + 1) %}
+                        <li class="page-item {% if p == page %}active{% endif %}">
+                            <a class="page-link"
+                                href="/gestion_humana/requisiciones?page={{ p }}&per_page={{ per_page }}{% if search %}&search={{ search }}{% endif %}{% if sort_by %}&sort_by={{ sort_by }}{% endif %}{% if order %}&order={{ order }}{% endif %}">{{
+                                p }}</a>
+                        </li>
+                        {% endfor %}
+
+                        {% if end_page < total_pages %} {% if end_page < total_pages - 1 %}<li
+                            class="page-item disabled"><span class="page-link">...</span></li>{% endif %}
+                            <li class="page-item">
+                                <a class="page-link"
+                                    href="/gestion_humana/requisiciones?page={{ total_pages }}&per_page={{ per_page }}{% if search %}&search={{ search }}{% endif %}{% if sort_by %}&sort_by={{ sort_by }}{% endif %}{% if order %}&order={{ order }}{% endif %}">{{
+                                    total_pages }}</a>
+                            </li>
+                            {% endif %}
+                            <li class="page-item {% if page >= total_pages or total_pages == 0 %}disabled{% endif %}">
+                                <a class="page-link"
+                                    href="/gestion_humana/requisiciones?page={{ page + 1 }}&per_page={{ per_page }}{% if search %}&search={{ search }}{% endif %}{% if sort_by %}&sort_by={{ sort_by }}{% endif %}{% if order %}&order={{ order }}{% endif %}">
+                                    siguiente <i class="ti ti-chevron-right"></i>
+                                </a>
+                            </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Confirmar Eliminación -->
+<div class="modal modal-blur fade" id="modal-delete-requisicion" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            <div class="modal-status bg-danger"></div>
+            <div class="modal-body text-center py-4">
+                <i class="ti ti-alert-triangle icon mb-2 text-danger icon-lg"></i>
+                <h3>¿Estás seguro?</h3>
+                <div class="text-muted">¿Realmente deseas eliminar esta requisición? Esta acción no se puede deshacer.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <div class="w-100">
+                    <div class="row">
+                        <div class="col">
+                            <a href="#" class="btn btn-white w-100" data-bs-dismiss="modal">
+                                Cancelar
+                            </a>
+                        </div>
+                        <div class="col">
+                            <form id="deleteForm" method="post">
+                                <button type="submit" class="btn btn-danger w-100">
+                                    Sí, eliminar
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // Manejador de búsqueda y paginación
+        const searchInput = document.getElementById('searchInput');
+        const searchForm = document.getElementById('searchForm');
+        let timeout = null;
+
+        if (searchInput) {
+            searchInput.addEventListener('input', function () {
+                clearTimeout(timeout);
+                timeout = setTimeout(() => {
+                    searchForm.submit();
+                }, 800);
+            });
+        }
+    });
+
+    function confirmDelete(id, label) {
+        document.getElementById('deleteForm').action = `/gestion_humana/requisiciones/delete/${id}`;
+        const modal = new bootstrap.Modal(document.getElementById('modal-delete-requisicion'));
+        modal.show();
+    }
+</script>
+{% endblock %}

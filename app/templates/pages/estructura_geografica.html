@@ -1,0 +1,431 @@
+{% extends "base.html" %}
+
+{% block body_class %}class="page-overflow-clip"{% endblock %}
+
+{% block extra_css %}
+<style>
+    .card-header-tabs {
+        margin-bottom: -1px;
+    }
+
+    .card-header-tabs .nav-link {
+        border-bottom: 2px solid transparent;
+        padding: 0.75rem 1.25rem !important;
+        transition: all 0.2s ease;
+    }
+
+    .card-header-tabs .nav-link.active {
+        background: transparent !important;
+        border-bottom-color: var(--tblr-primary) !important;
+        color: var(--tblr-primary) !important;
+        font-weight: 600;
+    }
+
+    .card-header-tabs .nav-link:hover:not(.active) {
+        background: rgba(var(--tblr-primary-rgb), 0.05) !important;
+        border-bottom-color: var(--tblr-border-color);
+    }
+
+    .card-header {
+        min-height: 3.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block title %}Estructura Geográfica - Gestión SANDOR{% endblock %}
+
+{% block page_pretitle %}Configuración{% endblock %}
+{% block page_title %}
+<i class="ti ti-map-2 me-2 text-muted" style="font-size: 1.25rem;"></i>
+Estructura Geográfica
+{% endblock %}
+
+{% block content %}
+
+{# Alertas de éxito/error #}
+{% set q = request.query_params %}
+{% if q.get('success') == 'created' %}
+<div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+    <i class="ti ti-check me-2"></i> Registro creado exitosamente.
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+{% elif q.get('success') == 'updated' %}
+<div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+    <i class="ti ti-check me-2"></i> Registro actualizado exitosamente.
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+{% elif q.get('success') == 'deleted' %}
+<div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+    <i class="ti ti-check me-2"></i> Registro eliminado exitosamente.
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+{% elif q.get('error') == 'has_dependencies' %}
+<div class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
+    <i class="ti ti-alert-circle me-2"></i> No se puede eliminar: tiene registros asociados.
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+{% endif %}
+
+<div class="row row-cards">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <ul class="nav nav-tabs card-header-tabs" id="geoTabs">
+                    <li class="nav-item">
+                        <a href="?active_tab=paises" class="nav-link {% if active_tab == 'paises' %}active{% endif %}">
+                            <i class="ti ti-world me-2"></i> Países
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="?active_tab=departamentos"
+                            class="nav-link {% if active_tab == 'departamentos' %}active{% endif %}">
+                            <i class="ti ti-map-pin me-2"></i> Departamentos / Estados
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="?active_tab=municipios"
+                            class="nav-link {% if active_tab == 'municipios' %}active{% endif %}">
+                            <i class="ti ti-building-skyscraper me-2"></i> Municipios / Ciudades
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="card-body py-3 border-bottom bg-light-lt">
+                <div class="d-flex align-items-center flex-wrap gap-2">
+                    <!-- Mostrar entradas -->
+                    <div class="text-muted">
+                        <form action="/administracion/configuracion/estructura-geografica" method="get"
+                            class="d-flex align-items-center">
+                            <input type="hidden" name="active_tab" value="{{ active_tab }}">
+                            {% if search %}<input type="hidden" name="search" value="{{ search }}">{% endif %}
+                            Mostrar
+                            <div class="mx-2 d-inline-block">
+                                <input type="number" name="per_page" class="form-control text-center"
+                                    value="{{ per_page }}" min="1" max="100" style="width: 70px; border-radius: 8px;">
+                            </div>
+                            entradas
+                        </form>
+                    </div>
+
+                    <!-- Buscador -->
+                    <div class="ms-auto">
+                        <form action="/administracion/configuracion/estructura-geografica" method="get"
+                            class="d-flex align-items-center">
+                            <input type="hidden" name="active_tab" value="{{ active_tab }}">
+                            <input type="hidden" name="per_page" value="{{ per_page }}">
+                            <span class="me-2 text-muted">Buscar:</span>
+                            <div class="form-control d-flex align-items-center p-0 px-2"
+                                style="min-width: 280px; border-radius: 8px; cursor: text;">
+                                <span class="text-muted me-2"><i class="ti ti-search"></i></span>
+                                {% if search %}
+                                <span class="badge bg-blue-lt d-flex align-items-center py-1 me-2"
+                                    style="font-weight: 500;">
+                                    {{ search }}
+                                    <a href="/administracion/configuracion/estructura-geografica?active_tab={{ active_tab }}&per_page={{ per_page }}"
+                                        class="ms-1 text-blue d-flex align-items-center" title="Quitar filtro">
+                                        <i class="ti ti-x" style="font-size: 11px;"></i>
+                                    </a>
+                                </span>
+                                {% endif %}
+                                <input type="text" name="search" class="border-0 p-0 flex-fill" placeholder="Buscar…"
+                                    value="{{ search or '' }}"
+                                    style="outline: none; height: 36px; background: transparent;">
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Botón Nuevo (sólo en pestaña países) -->
+                    {% if active_tab == 'paises' %}
+                    <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalPais"
+                        onclick="abrirModalPais()">
+                        <i class="ti ti-plus me-1"></i> Nuevo País
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table card-table table-vcenter text-nowrap datatable">
+                    {% if active_tab == 'paises' %}
+                    <thead>
+                        <tr>
+                            <th class="w-1">ID</th>
+                            <th>País</th>
+                            <th>ISO</th>
+                            <th>Prefijo</th>
+                            <th>Nacionalidad</th>
+                            <th>Lat / Lon</th>
+                            <th class="text-center table-col-actions">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in paises %}
+                        <tr>
+                            <td><span class="text-muted">{{ p.id }}</span></td>
+                            <td><strong>{{ p.pais }}</strong></td>
+                            <td><code>{{ p.code or '—' }}</code></td>
+                            <td><span class="badge bg-green-lt">+{{ p.prefijo or '—' }}</span></td>
+                            <td>{{ p.nacionalidad or '—' }}</td>
+                            <td>
+                                <small class="text-muted">
+                                    {{ p.latitud or '—' }}, {{ p.longitud or '—' }}
+                                </small>
+                            </td>
+                            <td class="text-center table-col-actions">
+                                <div class="dropdown dropstart">
+                                    <button class="btn-action-modern" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="ti ti-dots-vertical"></i>
+                                    </button>
+                                    <div class="dropdown-menu dropdown-menu-modern dropdown-menu-arrow">
+                                        <a class="dropdown-item" href="#"
+                                            onclick="abrirModalPais({{ p.id }}, '{{ p.pais|e }}', '{{ p.code or '' }}', '{{ p.codigo or '' }}', '{{ p.nacionalidad or '' }}', '{{ p.latitud or '' }}', '{{ p.longitud or '' }}', '{{ p.prefijo or '' }}'); return false;">
+                                            <i class="ti ti-edit me-2"></i> Editar
+                                        </a>
+                                        <div class="dropdown-divider"></div>
+                                        <a class="dropdown-item text-danger" href="#"
+                                            onclick="confirmarEliminar({{ p.id }}, '{{ p.pais|e }}'); return false;">
+                                            <i class="ti ti-trash me-2"></i> Eliminar
+                                        </a>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    {% elif active_tab == 'departamentos' %}
+                    <thead>
+                        <tr>
+                            <th class="w-1">ID</th>
+                            <th>Departamento / Estado</th>
+                            <th>País</th>
+                            <th>Zona</th>
+                            <th class="text-center table-col-actions">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for d in departamentos %}
+                        <tr>
+                            <td><span class="text-muted">{{ d.id }}</span></td>
+                            <td><strong>{{ d.departamento }}</strong></td>
+                            <td><span class="badge bg-blue-lt">{{ d.pais_rel.pais if d.pais_rel else 'N/A' }}</span>
+                            </td>
+                            <td>{{ d.zona or 'N/A' }}</td>
+                            <td class="text-center table-col-actions">
+                                <div class="dropdown dropstart">
+                                    <button class="btn-action-modern" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="ti ti-dots-vertical"></i>
+                                    </button>
+                                    <div class="dropdown-menu dropdown-menu-modern dropdown-menu-arrow">
+                                        <a class="dropdown-item" href="#"><i class="ti ti-edit me-2"></i> Editar</a>
+                                        <div class="dropdown-divider"></div>
+                                        <a class="dropdown-item text-danger" href="#"><i class="ti ti-trash me-2"></i>
+                                            Eliminar</a>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    {% elif active_tab == 'municipios' %}
+                    <thead>
+                        <tr>
+                            <th class="w-1">ID</th>
+                            <th>Municipio / Ciudad</th>
+                            <th>Departamento</th>
+                            <th>Código</th>
+                            <th class="text-center table-col-actions">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for m in municipios %}
+                        <tr>
+                            <td><span class="text-muted">{{ m.id }}</span></td>
+                            <td><strong>{{ m.municipio }}</strong></td>
+                            <td><span class="badge bg-azure-lt">{{ m.departamento_rel.departamento if m.departamento_rel
+                                    else 'N/A' }}</span></td>
+                            <td><code>{{ m.codigo or 'N/A' }}</code></td>
+                            <td class="text-center table-col-actions">
+                                <div class="dropdown dropstart">
+                                    <button class="btn-action-modern" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="ti ti-dots-vertical"></i>
+                                    </button>
+                                    <div class="dropdown-menu dropdown-menu-modern dropdown-menu-arrow">
+                                        <a class="dropdown-item" href="#"><i class="ti ti-edit me-2"></i> Editar</a>
+                                        <div class="dropdown-divider"></div>
+                                        <a class="dropdown-item text-danger" href="#"><i class="ti ti-trash me-2"></i>
+                                            Eliminar</a>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    {% endif %}
+                </table>
+            </div>
+
+            {% if total_pages > 1 %}
+            <div class="card-footer d-flex align-items-center border-top-0">
+                <p class="m-0 text-muted">Mostrando <span>{{ (page - 1) * per_page + 1 }}</span> a
+                    <span>{{ [page * per_page, total_items]|min }}</span> de <span>{{ total_items }}</span> entradas
+                </p>
+                <ul class="pagination m-0 ms-auto">
+                    <li class="page-item {% if page == 1 %}disabled{% endif %}">
+                        <a class="page-link"
+                            href="?active_tab={{ active_tab }}&page={{ page - 1 }}&per_page={{ per_page }}{% if search %}&search={{ search }}{% endif %}">
+                            <i class="ti ti-chevron-left"></i> anterior
+                        </a>
+                    </li>
+                    {% for p in range(1, total_pages + 1) %}
+                    {% if p == 1 or p == total_pages or (p >= page - 2 and p <= page + 2) %} <li
+                        class="page-item {% if p == page %}active{% endif %}">
+                        <a class="page-link"
+                            href="?active_tab={{ active_tab }}&page={{ p }}&per_page={{ per_page }}{% if search %}&search={{ search }}{% endif %}">{{
+                            p }}</a>
+                        </li>
+                        {% elif p == page - 3 or p == page + 3 %}
+                        <li class="page-item disabled"><span class="page-link">...</span></li>
+                        {% endif %}
+                        {% endfor %}
+                        <li class="page-item {% if page == total_pages %}disabled{% endif %}">
+                            <a class="page-link"
+                                href="?active_tab={{ active_tab }}&page={{ page + 1 }}&per_page={{ per_page }}{% if search %}&search={{ search }}{% endif %}">
+                                siguiente <i class="ti ti-chevron-right"></i>
+                            </a>
+                        </li>
+                </ul>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- ═══ MODAL PAÍS ═══ -->
+<div class="modal modal-blur fade" id="modalPais" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <form id="formPais" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalPaisTitulo">Nuevo País</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label required">Nombre del País</label>
+                        <input type="text" name="pais" id="inputPaisNombre" class="form-control" required
+                            placeholder="Ej: Colombia">
+                    </div>
+                    <div class="row">
+                        <div class="col-4">
+                            <div class="mb-3">
+                                <label class="form-label">ISO (2 l.)</label>
+                                <input type="text" name="code" id="inputPaisCode" class="form-control" maxlength="5"
+                                    placeholder="CO">
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="mb-3">
+                                <label class="form-label">Cód. Alt.</label>
+                                <input type="text" name="codigo" id="inputPaisCodigo" class="form-control"
+                                    maxlength="10" placeholder="COL">
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="mb-3">
+                                <label class="form-label">Prefijo Tel.</label>
+                                <div class="input-group input-group-flat">
+                                    <span class="input-group-text">+</span>
+                                    <input type="text" name="prefijo" id="inputPaisPrefijo" class="form-control"
+                                        maxlength="10" placeholder="57">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Nacionalidad</label>
+                        <input type="text" name="nacionalidad" id="inputPaisNacionalidad" class="form-control"
+                            placeholder="Ej: COLOMBIANO/A">
+                    </div>
+                    <div class="row">
+                        <div class="col-6">
+                            <div class="mb-3">
+                                <label class="form-label">Latitud</label>
+                                <input type="number" step="any" name="latitud" id="inputPaisLatitud"
+                                    class="form-control" placeholder="4.570868">
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="mb-3">
+                                <label class="form-label">Longitud</label>
+                                <input type="number" step="any" name="longitud" id="inputPaisLongitud"
+                                    class="form-control" placeholder="-74.297333">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-white" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary ms-auto">
+                        <i class="ti ti-check me-1"></i> Guardar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ MODAL CONFIRMAR ELIMINACIÓN ═══ -->
+<div class="modal modal-blur fade" id="modalEliminarPais" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-body">
+                <div class="modal-title">¿Eliminar país?</div>
+                <div class="text-muted mt-1">
+                    Vas a eliminar <strong id="nombrePaisEliminar"></strong>. Esta acción no se puede deshacer.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-white w-50" data-bs-dismiss="modal">Cancelar</button>
+                <form id="formEliminarPais" method="post" class="w-50">
+                    <button type="submit" class="btn btn-danger w-100">Sí, eliminar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function abrirModalPais(id, nombre, code, codigo, nacionalidad, latitud, longitud, prefijo) {
+        const form = document.getElementById('formPais');
+        const titulo = document.getElementById('modalPaisTitulo');
+
+        if (id) {
+            titulo.textContent = 'Editar País';
+            form.action = `/administracion/configuracion/pais/editar/${id}`;
+        } else {
+            titulo.textContent = 'Nuevo País';
+            form.action = '/administracion/configuracion/pais/crear';
+        }
+
+        document.getElementById('inputPaisNombre').value = nombre || '';
+        document.getElementById('inputPaisCode').value = code || '';
+        document.getElementById('inputPaisCodigo').value = codigo || '';
+        document.getElementById('inputPaisNacionalidad').value = nacionalidad || '';
+        document.getElementById('inputPaisLatitud').value = latitud || '';
+        document.getElementById('inputPaisLongitud').value = longitud || '';
+        document.getElementById('inputPaisPrefijo').value = prefijo || '';
+
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalPais')).show();
+    }
+
+    function confirmarEliminar(id, nombre) {
+        document.getElementById('nombrePaisEliminar').textContent = nombre;
+        document.getElementById('formEliminarPais').action = `/administracion/configuracion/pais/eliminar/${id}`;
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEliminarPais')).show();
+    }
+</script>
+{% endblock %}

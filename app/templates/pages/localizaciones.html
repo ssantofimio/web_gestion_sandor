@@ -1,0 +1,652 @@
+{% extends "base.html" %}
+
+{% block body_class %}class="page-overflow-clip"{% endblock %}
+
+
+{% block title %}Localizaciones (Sedes) - Gestión SANDOR{% endblock %}
+
+{% block extra_css %}
+<style>
+    .table-sort {
+        text-decoration: none !important;
+        color: inherit !important;
+        display: block;
+        width: 100%;
+    }
+
+    .table-sort:hover {
+        text-decoration: none !important;
+    }
+</style>
+{% endblock %}
+
+{% block page_pretitle %}Administración{% endblock %}
+{% block page_title %}
+<i class="ti ti-map-pin me-2 text-muted" style="font-size: 1.25rem;"></i>
+Localizaciones (Sedes)
+{% endblock %}
+
+{% block page_actions %}
+<a href="#" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modal-localizacion">
+    <i class="ti ti-plus me-2"></i>
+    Nuevo
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="row row-cards">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body border-bottom py-3">
+                <div class="d-flex align-items-center">
+                    <div class="text-muted">
+                        <form action="/administracion/localizaciones" method="get" id="perPageForm"
+                            class="d-flex align-items-center">
+                            {% if search %}<input type="hidden" name="search" value="{{ search }}">{% endif %}
+                            {% if sort_by %}<input type="hidden" name="sort_by" value="{{ sort_by }}">{% endif %}
+                            {% if order %}<input type="hidden" name="order" value="{{ order }}">{% endif %}
+                            Mostrar
+                            <div class="mx-2 d-inline-block">
+                                <input type="number" name="per_page" class="form-control text-center"
+                                    value="{{ per_page }}" min="1" max="100" style="width: 70px; border-radius: 8px;">
+                            </div>
+                            entradas
+                        </form>
+                    </div>
+                    <div class="ms-auto text-muted">
+                        <form action="/administracion/localizaciones" method="get" class="d-flex align-items-center"
+                            id="searchForm">
+                            {% if per_page %}<input type="hidden" name="per_page" value="{{ per_page }}">{% endif %}
+                            {% if sort_by %}<input type="hidden" name="sort_by" value="{{ sort_by }}">{% endif %}
+                            {% if order %}<input type="hidden" name="order" value="{{ order }}">{% endif %}
+                            <span class="me-2">Buscar:</span>
+                            <!-- Buscador Estilo Odoo -->
+                            <div class="form-control d-flex align-items-center p-0 px-2"
+                                style="min-width: 300px; border-radius: 8px; cursor: text;"
+                                onclick="document.getElementById('searchInput').focus()">
+                                <span class="text-muted me-2"><i class="ti ti-search"></i></span>
+                                {% if search %}
+                                <span class="badge bg-blue-lt d-flex align-items-center py-1 me-2"
+                                    style="font-weight: 500;">
+                                    {{ search }}
+                                    <a href="/administracion/localizaciones?per_page={{ per_page }}"
+                                        class="ms-1 text-blue d-flex align-items-center" title="Quitar filtro">
+                                        <i class="ti ti-x" style="font-size: 11px;"></i>
+                                    </a>
+                                </span>
+                                {% endif %}
+                                <input type="text" name="search" id="searchInput" class="border-0 p-0 flex-fill"
+                                    placeholder="{% if not search %}Buscar…{% endif %}"
+                                    value="{{ '' if search else (search or '') }}" aria-label="Search"
+                                    autocomplete="off" style="outline: none; height: 36px; background: transparent;">
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table card-table table-vcenter text-nowrap datatable">
+                    <thead>
+                        <tr>
+                            <th class="w-1">
+                                <a href="/administracion/localizaciones?sort_by=id&order={{ 'asc' if sort_by == 'id' and order == 'desc' else 'desc' }}{% if search %}&search={{ search }}{% endif %}{% if per_page %}&per_page={{ per_page }}{% endif %}"
+                                    class="table-sort">
+                                    ID
+                                </a>
+                            </th>
+                            <th>
+                                <a href="/administracion/localizaciones?sort_by=name&order={{ 'asc' if sort_by == 'name' and order == 'desc' else 'desc' }}{% if search %}&search={{ search }}{% endif %}{% if per_page %}&per_page={{ per_page }}{% endif %}"
+                                    class="table-sort">
+                                    Localización (Ruta Territorial)
+                                </a>
+                            </th>
+
+                            <th>
+                                <a href="/administracion/localizaciones?sort_by=fk_contrato&order={{ 'asc' if sort_by == 'fk_contrato' and order == 'desc' else 'desc' }}{% if search %}&search={{ search }}{% endif %}{% if per_page %}&per_page={{ per_page }}{% endif %}"
+                                    class="table-sort">
+                                    Contrato / Empresa
+                                </a>
+                            </th>
+                            <th>
+                                <a href="/administracion/localizaciones?sort_by=direccion&order={{ 'asc' if sort_by == 'direccion' and order == 'desc' else 'desc' }}{% if search %}&search={{ search }}{% endif %}{% if per_page %}&per_page={{ per_page }}{% endif %}"
+                                    class="table-sort">
+                                    Dirección
+                                </a>
+                            </th>
+                            <th>
+                                <a href="/administracion/localizaciones?sort_by=fk_municipio&order={{ 'asc' if sort_by == 'fk_municipio' and order == 'desc' else 'desc' }}{% if search %}&search={{ search }}{% endif %}{% if per_page %}&per_page={{ per_page }}{% endif %}"
+                                    class="table-sort">
+                                    Ciudad
+                                </a>
+                            </th>
+                            <th>
+                                <a href="/administracion/localizaciones?sort_by=level&order={{ 'asc' if sort_by == 'level' and order == 'desc' else 'desc' }}{% if search %}&search={{ search }}{% endif %}{% if per_page %}&per_page={{ per_page }}{% endif %}"
+                                    class="table-sort">
+                                    Nivel
+                                </a>
+                            </th>
+                            <th class="w-1 text-center">
+                                <a href="/administracion/localizaciones?sort_by=status&order={{ 'asc' if sort_by == 'status' and order == 'desc' else 'desc' }}{% if search %}&search={{ search }}{% endif %}{% if per_page %}&per_page={{ per_page }}{% endif %}"
+                                    class="table-sort">
+                                    Estado
+                                </a>
+                            </th>
+                            <th class="text-center table-col-actions">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for loc in localizaciones %}
+                        <tr>
+                            <td><span class="text-muted">{{ loc.id }}</span></td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div>
+                                        <strong>{{ loc.name }}</strong>
+                                        <div class="text-muted small">{{ loc.complete_name }}</div>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <td>
+                                <div>{{ loc.contrato.contrato if loc.contrato else 'S.C.' }}</div>
+                                <div class="text-muted small">{{ loc.contrato.empresa.nombre_corto if loc.contrato and
+                                    loc.contrato.empresa else 'S.E.' }}</div>
+                            </td>
+                            <td>
+                                <div class="text-truncate" style="max-width: 250px;" title="{{ loc.direccion or '' }}">
+                                    {{ loc.direccion or '-' }}
+                                </div>
+                            </td>
+                            <td>
+                                <div class="text-nowrap">
+                                    {{ loc.municipio.nombre_completo if loc.municipio else '-' }}
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge bg-blue-lt">Nivel {{ loc.level }}</span>
+                            </td>
+                            <td class="text-center">
+                                {% if loc.status %}
+                                <span class="badge bg-success-lt">Activo</span>
+                                {% else %}
+                                <span class="badge bg-secondary-lt">Inactivo</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center table-col-actions">
+                                <div class="dropdown dropstart">
+                                    <button class="btn btn-action-modern" data-bs-toggle="dropdown"
+                                        aria-expanded="false">
+                                        <i class="ti ti-dots-vertical"></i>
+                                    </button>
+                                    <div class="dropdown-menu dropdown-menu-modern dropdown-menu-arrow">
+                                        <a class="dropdown-item" href="#" onclick="editLocalizacion({{ loc.id }})">
+                                            <i class="ti ti-edit me-2"></i> Editar
+                                        </a>
+                                        <a class="dropdown-item text-danger" href="#"
+                                            onclick="confirmDelete({{ loc.id }}, '{{ loc.name|e }}')">
+                                            <i class="ti ti-trash me-2"></i> Eliminar
+                                        </a>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="8" class="text-center py-4 text-muted">No se encontraron sedes.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% if total_pages > 1 %}
+            <div class="card-footer d-flex align-items-center">
+                <p class="m-0 text-muted">Mostrando página {{ page }} de {{ total_pages }}</p>
+                <ul class="pagination m-0 ms-auto">
+                    <li class="page-item {% if page == 1 %}disabled{% endif %}">
+                        <a class="page-link"
+                            href="/administracion/localizaciones?page={{ page - 1 }}&per_page={{ per_page }}{% if search %}&search={{ search }}{% endif %}{% if sort_by %}&sort_by={{ sort_by }}{% endif %}{% if order %}&order={{ order }}{% endif %}">anterior</a>
+                    </li>
+                    {# Lógica de paginación truncada #}
+                    {% set window = 2 %}
+                    {% for p in range(1, total_pages + 1) %}
+                    {% if p == 1 or p == total_pages or (p >= page - window and p <= page + window) %} <li
+                        class="page-item {% if p == page %}active{% endif %}">
+                        <a class="page-link"
+                            href="/administracion/localizaciones?page={{ p }}&per_page={{ per_page }}{% if search %}&search={{ search }}{% endif %}{% if sort_by %}&sort_by={{ sort_by }}{% endif %}{% if order %}&order={{ order }}{% endif %}">{{
+                            p }}</a>
+                        </li>
+                        {% elif p == page - window - 1 or p == page + window + 1 %}
+                        <li class="page-item disabled"><span class="page-link">...</span></li>
+                        {% endif %}
+                        {% endfor %}
+                        <li class="page-item {% if page == total_pages %}disabled{% endif %}">
+                            <a class="page-link"
+                                href="/administracion/localizaciones?page={{ page + 1 }}&per_page={{ per_page }}{% if search %}&search={{ search }}{% endif %}{% if sort_by %}&sort_by={{ sort_by }}{% endif %}{% if order %}&order={{ order }}{% endif %}">siguiente</a>
+                        </li>
+                </ul>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Modal Nueva Sede -->
+<div class="modal modal-blur fade" id="modal-localizacion" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <form action="/administracion/localizaciones/create" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="ti ti-file-plus me-2 text-primary"></i>
+                        Nueva Sede
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row row-cards">
+                        <div class="col-md-12">
+                            <div class="mb-3">
+                                <label class="form-label required">Nombre de la Sede</label>
+                                <input type="text" class="form-control" name="localizacion" id="create_localizacion"
+                                    required placeholder="Ej: Sede Norte">
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="mb-3">
+                                <label class="form-label required">Contrato / Empresa</label>
+                                <select class="form-select" name="fk_contrato" id="create_fk_contrato" required>
+                                    <option value="">Seleccione contrato...</option>
+                                    {% for c in contratos %}
+                                    <option value="{{ c.id }}">{{ c.contrato }} - {{ c.empresa.nombre_corto }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="mb-3">
+                                <label class="form-label">Sede Padre (Opcional)</label>
+                                <select class="form-select" name="parent_id" id="create_parent_id">
+                                    <option value="">Ninguna (Es sede principal)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="mb-3">
+                                <label class="form-label">Nombre Completo (Autogenerado)</label>
+                                <input type="text" class="form-control bg-light text-muted" id="create_complete_name"
+                                    readonly>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="mb-3">
+                                <label class="form-label">Dirección</label>
+                                <div class="input-icon">
+                                    <span class="input-icon-addon">
+                                        <i class="ti ti-map-pin"></i>
+                                    </span>
+                                    <input type="text" class="form-control" name="direccion"
+                                        placeholder="Calle/Carrera # - ">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="mb-3">
+                                <label class="form-label">Ciudad / Municipio</label>
+                                <select class="form-select" name="fk_municipio" id="create_fk_municipio">
+                                    <option value="">Seleccione ciudad</option>
+                                    {% for mun in municipios %}
+                                    <option value="{{ mun.id }}">{{ mun.nombre_completo }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="mb-1">
+                                <label class="form-check form-switch mt-2">
+                                    <input class="form-check-input" type="checkbox" name="estado" checked value="true">
+                                    <span class="form-check-label">Sede Activa</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-white" data-bs-dismiss="modal">
+                        <i class="ti ti-x me-2"></i>
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-primary ms-auto">
+                        <i class="ti ti-check me-2"></i>
+                        Guardar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Editar Sede -->
+<div class="modal modal-blur fade" id="modal-edit-localizacion" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <form id="editForm" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="ti ti-edit me-2 text-primary"></i>
+                        Editar Sede
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row row-cards">
+                        <div class="col-md-12">
+                            <div class="mb-3">
+                                <label class="form-label required">Nombre de la Sede</label>
+                                <input type="text" class="form-control" name="localizacion" id="edit_localizacion"
+                                    required>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="mb-3">
+                                <label class="form-label required">Contrato / Empresa</label>
+                                <select class="form-select" name="fk_contrato" id="edit_fk_contrato" required>
+                                    <option value="">Seleccione contrato...</option>
+                                    {% for c in contratos %}
+                                    <option value="{{ c.id }}">{{ c.contrato }} - {{ c.empresa.nombre_corto }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="mb-3">
+                                <label class="form-label">Sede Padre (Opcional)</label>
+                                <select class="form-select" name="parent_id" id="edit_parent_id">
+                                    <option value="">Ninguna (Es sede principal)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="mb-3">
+                                <label class="form-label">Nombre Completo (Autogenerado)</label>
+                                <input type="text" class="form-control bg-light text-muted" id="edit_complete_name"
+                                    readonly>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="mb-3">
+                                <label class="form-label">Dirección</label>
+                                <div class="input-icon">
+                                    <span class="input-icon-addon">
+                                        <i class="ti ti-map-pin"></i>
+                                    </span>
+                                    <input type="text" class="form-control" name="direccion" id="edit_direccion">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="mb-3">
+                                <label class="form-label">Ciudad / Municipio</label>
+                                <select class="form-select" name="fk_municipio" id="edit_fk_municipio">
+                                    <option value="">Seleccione ciudad</option>
+                                    {% for mun in municipios %}
+                                    <option value="{{ mun.id }}">{{ mun.nombre_completo }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="mb-1">
+                                <label class="form-check form-switch mt-2">
+                                    <input class="form-check-input" type="checkbox" name="estado" id="edit_estado"
+                                        value="true">
+                                    <span class="form-check-label">Sede Activa</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-white" data-bs-dismiss="modal">
+                        <i class="ti ti-x me-2"></i>
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-primary ms-auto">
+                        <i class="ti ti-check me-2"></i>
+                        Actualizar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Eliminar -->
+<div class="modal modal-blur fade" id="modal-delete-localizacion" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-sm" role="document">
+        <div class="modal-content">
+            <div class="modal-body">
+                <div class="modal-title">¿Estás seguro?</div>
+                <div>Si continúas, eliminarás la sede <strong id="delete_loc_name"></strong> permanentemente.</div>
+            </div>
+            <div class="modal-footer text-end">
+                <button type="button" class="btn btn-white me-2" data-bs-dismiss="modal">
+                    <i class="ti ti-x me-2"></i>
+                    Cancelar
+                </button>
+                <form id="deleteForm" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="ti ti-trash me-2"></i>
+                        Sí, eliminar
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<link href="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/css/tom-select.bootstrap5.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/js/tom-select.complete.min.js"></script>
+
+<style>
+    /* Forzar ancho completo de Bootstrap sobre TomSelect */
+    .ts-wrapper.form-select,
+    .ts-control {
+        width: 100% !important;
+        min-height: 2.25rem;
+        padding-top: 0.3125rem;
+        padding-bottom: 0.3125rem;
+    }
+
+    .ts-control>input {
+        font-size: 0.875rem !important;
+    }
+
+    .ts-dropdown {
+        z-index: 2000 !important;
+    }
+</style>
+
+<script>
+    window.tomSelectInstances = {};
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const searchInput = document.getElementById('searchInput');
+        const searchForm = document.getElementById('searchForm');
+        const perPageInput = document.getElementById('perPageInput');
+        let timeout = null;
+
+        if (searchInput) {
+            searchInput.addEventListener('input', function () {
+                clearTimeout(timeout);
+                timeout = setTimeout(() => { searchForm.submit(); }, 800);
+            });
+            // Poner el cursor al final
+            if (searchInput.value) {
+                searchInput.focus();
+                const length = searchInput.value.length;
+                searchInput.setSelectionRange(length, length);
+            }
+        }
+
+        if (perPageInput) {
+            perPageInput.addEventListener('input', function () {
+                clearTimeout(timeout);
+                if (this.value && this.value > 0) {
+                    timeout = setTimeout(() => { perPageInput.closest('form').submit(); }, 800);
+                }
+            });
+            perPageInput.addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    this.closest('form').submit();
+                }
+            });
+        }
+
+        // Inicializar TomSelects básicos
+        ['create_fk_contrato', 'edit_fk_contrato', 'create_fk_municipio', 'edit_fk_municipio'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                window.tomSelectInstances[id] = new TomSelect(el, {
+                    create: false,
+                    sortField: { field: "text", direction: "asc" },
+                    plugins: ['dropdown_input']
+                });
+            }
+        });
+
+        // Inicializar selectores de Sede Padre SIN sortField para respetar el orden (Ninguna primero)
+        ['create_parent_id', 'edit_parent_id'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                window.tomSelectInstances[id] = new TomSelect(el, {
+                    create: false,
+                    plugins: ['dropdown_input'],
+                    // Eliminamos sortField para que 'Ninguna' siempre sea la primera opción añadida
+                });
+            }
+        });
+
+        // Lógica de cascada para el modal de creación
+        if (window.tomSelectInstances['create_fk_contrato']) {
+            window.tomSelectInstances['create_fk_contrato'].on('change', function (value) {
+                updateParentOptions('create_parent_id', value);
+            });
+        }
+
+        // Lógica de cascada para el modal de edición
+        if (window.tomSelectInstances['edit_fk_contrato']) {
+            window.tomSelectInstances['edit_fk_contrato'].on('change', function (value) {
+                updateParentOptions('edit_parent_id', value, null, true); // true para evitar bucles si es necesario
+            });
+        }
+
+        // Setup Auto Concat
+        setupAutoConcatLocalizacion('create_localizacion', 'create_parent_id', 'create_complete_name');
+        setupAutoConcatLocalizacion('edit_localizacion', 'edit_parent_id', 'edit_complete_name');
+    });
+
+    /**
+     * Lógica de autocompletado del nombre completo basado en la Sede Padre
+     */
+    function setupAutoConcatLocalizacion(nameInputId, parentSelectId, completeInputId) {
+        const nameInput = document.getElementById(nameInputId);
+        const completeInput = document.getElementById(completeInputId);
+
+        function updateCompleteName() {
+            const name = nameInput.value.trim().toUpperCase();
+            const ts = window.tomSelectInstances[parentSelectId];
+            let parentCompleteName = '';
+
+            if (ts) {
+                const parentId = ts.getValue();
+                if (parentId && ts.options[parentId]) {
+                    parentCompleteName = ts.options[parentId].complete_name || ts.options[parentId].text || '';
+                }
+            }
+
+            if (parentCompleteName && name) {
+                completeInput.value = `${parentCompleteName} > ${name}`;
+            } else if (name) {
+                completeInput.value = name;
+            } else {
+                completeInput.value = '';
+            }
+        }
+
+        nameInput.addEventListener('input', updateCompleteName);
+
+        // El cambio en parent_id debe actualizar el campo
+        if (window.tomSelectInstances[parentSelectId]) {
+            window.tomSelectInstances[parentSelectId].on('change', updateCompleteName);
+            // También escuchar cuando se actualizan las opciones
+            window.tomSelectInstances[parentSelectId].on('option_add', updateCompleteName);
+        }
+    }
+
+    /**
+     * Actualiza las opciones del selector de sede padre basándose en el contrato
+     */
+    function updateParentOptions(targetId, contratoId, currentParentId = null) {
+        const ts = window.tomSelectInstances[targetId];
+        if (!ts) return;
+
+        ts.clearOptions();
+        ts.addOption({ value: '', text: 'Ninguna (Es sede principal)' });
+
+        if (!contratoId) {
+            ts.setValue('');
+            return;
+        }
+
+        fetch(`/api/localizaciones/by_contrato/${contratoId}`)
+            .then(res => res.json())
+            .then(data => {
+                data.forEach(loc => {
+                    ts.addOption({ value: loc.id, text: loc.name, complete_name: loc.complete_name });
+                });
+                if (currentParentId) {
+                    ts.setValue(currentParentId);
+                } else {
+                    ts.setValue('');
+                }
+            });
+    }
+
+    function editLocalizacion(id) {
+        fetch(`/api/localizaciones/${id}`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.error) return alert(data.error);
+
+                document.getElementById('edit_localizacion').value = data.name;
+                document.getElementById('edit_complete_name').value = data.complete_name || data.name;
+                document.getElementById('edit_direccion').value = data.direccion || '';
+
+                if (window.tomSelectInstances['edit_fk_contrato']) {
+                    window.tomSelectInstances['edit_fk_contrato'].setValue(data.fk_contrato);
+                }
+
+                if (window.tomSelectInstances['edit_fk_municipio']) {
+                    window.tomSelectInstances['edit_fk_municipio'].setValue(data.fk_municipio || '');
+                }
+
+                // Cargamos las opciones de sede padre filtradas por el contrato de esta sede
+                updateParentOptions('edit_parent_id', data.fk_contrato, data.parent_id);
+
+                document.getElementById('edit_estado').checked = data.status;
+
+                document.getElementById('editForm').action = `/administracion/localizaciones/update/${id}`;
+                new bootstrap.Modal(document.getElementById('modal-edit-localizacion')).show();
+            });
+    }
+
+    function confirmDelete(id, name) {
+        document.getElementById('delete_loc_name').textContent = name;
+        document.getElementById('deleteForm').action = `/administracion/localizaciones/delete/${id}`;
+        new bootstrap.Modal(document.getElementById('modal-delete-localizacion')).show();
+    }
+</script>
+{% endblock %}

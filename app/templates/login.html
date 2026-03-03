@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <title>Login - Gestión SANDOR</title>
+    <!-- CSS files -->
+    <link href="/static/css/tabler.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+    <style>
+        @import url('https://rsms.me/inter/inter.css');
+
+        :root {
+            --tblr-font-sans-serif: 'Inter var', -apple-system, BlinkMacSystemFont, San Francisco, Segoe UI, Roboto, Helvetica Neue, sans-serif;
+        }
+
+        body {
+            font-feature-settings: "cv03", "cv04", "cv11";
+            background-color: #f8f9fa;
+        }
+    </style>
+</head>
+
+<body class=" d-flex flex-column">
+    <div class="page page-center">
+        <div class="container container-tight py-4">
+            <div class="card card-md border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <a href="." class="navbar-brand navbar-brand-autodark">
+                            <img src="{% if settings.APP_LOGO %}/static/img/{{ settings.APP_LOGO }}{% else %}https://preview.tabler.io/static/logo.svg{% endif %}"
+                                height="48" alt="{{ settings.PROJECT_NAME }}">
+                        </a>
+                    </div>
+                    {% if error %}
+                    <div class="alert alert-danger alert-dismissible shadow-none" role="alert"
+                        style="background-color: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 8px;">
+                        <div class="d-flex align-items-center">
+                            <i class="ti ti-alert-circle me-3" style="font-size: 1.25rem;"></i>
+                            <div style="font-weight: 500;">{{ error }}</div>
+                        </div>
+                        <a class="btn-close" data-bs-dismiss="alert" aria-label="close" style="color: #991b1b;"></a>
+                    </div>
+                    {% endif %}
+                    <form action="/login" method="post" autocomplete="off" novalidate>
+                        <div class="mb-3">
+                            <label class="form-label">Usuario</label>
+                            <div class="input-icon">
+                                <span class="input-icon-addon">
+                                    <i class="ti ti-user"></i>
+                                </span>
+                                <input type="text" name="username" class="form-control" placeholder="Usuario"
+                                    autocomplete="off">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">
+                                Contraseña
+                                <span class="form-label-description">
+                                    <a href="#">¿Olvidaste tu contraseña?</a>
+                                </span>
+                            </label>
+                            <div class="input-group input-group-flat">
+                                <span class="input-group-text">
+                                    <i class="ti ti-lock"></i>
+                                </span>
+                                <input type="password" name="password" id="password_input" class="form-control"
+                                    placeholder="Contraseña" autocomplete="off">
+                                <span class="input-group-text">
+                                    <a href="#" class="link-secondary" title="Mostrar contraseña"
+                                        data-bs-toggle="tooltip"
+                                        onclick="event.preventDefault(); var pwd = document.getElementById('password_input'); var icon = this.querySelector('i'); if(pwd.type === 'password'){pwd.type='text'; icon.classList.remove('ti-eye'); icon.classList.add('ti-eye-off');}else{pwd.type='password'; icon.classList.remove('ti-eye-off'); icon.classList.add('ti-eye');}">
+                                        <i class="ti ti-eye"></i>
+                                    </a>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-check">
+                                <input type="checkbox" name="remember_me" class="form-check-input" />
+                                <span class="form-check-label">Recuérdame en este equipo</span>
+                            </label>
+                        </div>
+                        <div class="form-footer">
+                            <button type="submit" class="btn btn-primary w-100 py-2">
+                                <i class="ti ti-login me-2"></i> Iniciar Sesión
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="text-center text-muted mt-3">
+                ¿Aún no tienes cuenta? <a href="#" tabindex="-1">Contáctanos</a>
+            </div>
+        </div>
+    </div>
+    <script src="/static/js/tabler.min.js" defer></script>
+</body>
+
+</html>

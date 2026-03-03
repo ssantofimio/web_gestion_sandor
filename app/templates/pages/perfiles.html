@@ -1,0 +1,386 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Perfiles - Seguridad{% endblock %}
+{% block body_class %}class="page-overflow-clip"{% endblock %}
+
+{% block page_pretitle %}Administración{% endblock %}
+{% block page_title %}
+<i class="ti ti-lock-access me-2 text-muted" style="font-size: 1.25rem;"></i>
+Gestión de Perfiles y Permisos
+{% endblock %}
+
+{% block page_actions %}
+<a href="#" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modal-nuevo-perfil">
+    <i class="ti ti-plus me-2"></i> Nuevo Perfil
+</a>
+{% endblock %}
+
+{% block content %}
+
+{% if success == 'created' %}
+<div class="alert alert-success alert-dismissible mb-3" role="alert">
+    <i class="ti ti-circle-check me-2"></i> <strong>Perfil creado</strong> correctamente.
+    <a class="btn-close" data-bs-dismiss="alert"></a>
+</div>
+{% elif success == 'updated' %}
+<div class="alert alert-success alert-dismissible mb-3" role="alert">
+    <i class="ti ti-circle-check me-2"></i> <strong>Perfil actualizado</strong> correctamente.
+    <a class="btn-close" data-bs-dismiss="alert"></a>
+</div>
+{% elif success == 'deleted' %}
+<div class="alert alert-success alert-dismissible mb-3" role="alert">
+    <i class="ti ti-circle-check me-2"></i> <strong>Perfil eliminado</strong> correctamente.
+    <a class="btn-close" data-bs-dismiss="alert"></a>
+</div>
+{% endif %}
+
+<div class="row row-cards">
+    <div class="col-12">
+        <div class="card">
+            <div class="table-responsive">
+                <table class="table card-table table-vcenter text-nowrap datatable">
+                    <thead>
+                        <tr>
+                            <th class="w-1">ID</th>
+                            <th>Nombre del Perfil</th>
+                            <th>Descripción</th>
+                            <th class="text-center">Estado</th>
+                            <th class="text-center table-col-actions">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in perfiles %}
+                        <tr>
+                            <td><span class="text-muted">{{ p.id }}</span></td>
+                            <td><span class="fw-semibold">{{ p.nombre }}</span></td>
+                            <td>{{ p.descripcion or 'Sin descripción' }}</td>
+                            <td class="text-center">
+                                {% if p.activo %}
+                                <span class="badge bg-success-lt">Activo</span>
+                                {% else %}
+                                <span class="badge bg-danger-lt">Inactivo</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center table-col-actions">
+                                <div class="dropdown dropstart">
+                                    <button class="btn btn-action-modern" data-bs-toggle="dropdown"
+                                        aria-expanded="false">
+                                        <i class="ti ti-dots-vertical"></i>
+                                    </button>
+                                    <div class="dropdown-menu dropdown-menu-modern dropdown-menu-arrow">
+                                        <a class="dropdown-item" href="#" onclick="editPerfil({{ p.id }})">
+                                            <i class="ti ti-settings me-2 text-muted"></i>
+                                            Configurar Permisos
+                                        </a>
+                                        <div class="dropdown-divider"></div>
+                                        <a class="dropdown-item text-danger" href="#"
+                                            onclick="deletePerfil({{ p.id }}, '{{ p.nombre }}')">
+                                            <i class="ti ti-trash me-2"></i>
+                                            Eliminar Perfil
+                                        </a>
+                                    </div>
+                                </div>
+                            </td>
+
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Nuevo Perfil -->
+<div class="modal modal-blur fade" id="modal-nuevo-perfil" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <form action="/administracion/perfiles/create" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title">Nuevo Perfil de Seguridad</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label required">Nombre del Perfil</label>
+                        <input type="text" class="form-control" name="nombre" placeholder="Ej: Consultor Nomina"
+                            required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Descripción</label>
+                        <textarea class="form-control" name="descripcion" rows="2"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-link link-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary ms-auto">Crear Perfil</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Editar Perfil y Permisos -->
+<div class="modal modal-blur fade" id="modal-editar-perfil" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <form id="form-edit-perfil" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title">Configurar Perfil: <span id="span-nombre-perfil"></span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-8 mb-3">
+                            <label class="form-label">Descripción</label>
+                            <input type="text" class="form-control" name="descripcion" id="edit-descripcion">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Estado</label>
+                            <select name="activo" id="edit-activo" class="form-select">
+                                <option value="true">Activo</option>
+                                <option value="false">Inactivo</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="card mt-2">
+                        <div class="table-responsive">
+                            <table class="table table-vcenter table-mobile-md card-table">
+                                <thead>
+                                    <tr>
+                                        <th>Módulo / Funcionalidad</th>
+                                        <th class="text-center">Ver</th>
+                                        <th class="text-center">Crear</th>
+                                        <th class="text-center">Editar</th>
+                                        <th class="text-center">Borrar</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-permisos">
+                                    {% set grupos = [
+                                    ('Inicio', [
+                                    ('dashboard', 'Dashboard / Inicio')
+                                    ]),
+                                    ('Sistema & Configuración', [
+                                    ('empresas', 'Empresas'),
+                                    ('contratos', 'Contratos (Clientes)'),
+                                    ('departamentos', 'Departamentos'),
+                                    ('municipios', 'Municipios'),
+                                    ('config_db', 'Conexión DB'),
+                                    ('config_identidad', 'Identidad Visual'),
+                                    ('usuarios', 'Gestión de Usuarios'),
+                                    ('perfiles', 'Gestión de Perfiles')
+                                    ]),
+                                    ('Gestión Humana', [
+                                    ('procesos', 'Procesos'),
+                                    ('requisiciones', 'Requisición de Personal'),
+                                    ('vacantes', 'Vacantes'),
+                                    ('candidatos', 'Candidatos')
+                                    ]),
+                                    ('Administración Maestros', [
+                                    ('cargos', 'Cargos'),
+                                    ('riesgos_arl', 'Riesgos ARL'),
+                                    ('perfiles_laborales', 'Perfiles Laborales'),
+                                    ('localizaciones', 'Localizaciones (Sedes)')
+                                    ])
+                                    ] %}
+
+                                    {% for nombre_grupo, modulos in grupos %}
+                                    {% set grup_idx = loop.index %}
+                                    <tr class="bg-light fw-bold">
+                                        <td>
+                                            <span class="text-primary">{{ nombre_grupo }}</span>
+                                        </td>
+                                        <td class="text-center">
+                                            <label class="form-check form-check-single form-switch">
+                                                <input class="form-check-input group-master" type="checkbox"
+                                                    data-group="{{ grup_idx }}" data-action="ver"
+                                                    onclick="toggleGroup(this)">
+                                            </label>
+                                        </td>
+                                        <td class="text-center">
+                                            <label class="form-check form-check-single form-switch">
+                                                <input class="form-check-input group-master" type="checkbox"
+                                                    data-group="{{ grup_idx }}" data-action="crear"
+                                                    onclick="toggleGroup(this)">
+                                            </label>
+                                        </td>
+                                        <td class="text-center">
+                                            <label class="form-check form-check-single form-switch">
+                                                <input class="form-check-input group-master" type="checkbox"
+                                                    data-group="{{ grup_idx }}" data-action="editar"
+                                                    onclick="toggleGroup(this)">
+                                            </label>
+                                        </td>
+                                        <td class="text-center">
+                                            <label class="form-check form-check-single form-switch">
+                                                <input class="form-check-input group-master" type="checkbox"
+                                                    data-group="{{ grup_idx }}" data-action="borrar"
+                                                    onclick="toggleGroup(this)">
+                                            </label>
+                                        </td>
+                                    </tr>
+                                    {% for slug, nombre in modulos %}
+                                    <tr class="group-row-{{ grup_idx }}">
+                                        <td data-label="Módulo" class="ps-4">
+                                            <div class="font-weight-medium">{{ nombre }}</div>
+                                            <div class="text-muted small">{{ slug }}</div>
+                                        </td>
+                                        <td class="text-center">
+                                            <label class="form-check form-check-single form-switch">
+                                                <input class="form-check-input sub-check-ver" type="checkbox"
+                                                    name="permiso_{{ slug }}_ver" id="chk_{{ slug }}_ver"
+                                                    data-group="{{ grup_idx }}" data-action="ver"
+                                                    onchange="updateMaster(this)">
+                                            </label>
+                                        </td>
+                                        <td class="text-center">
+                                            <label class="form-check form-check-single form-switch">
+                                                <input class="form-check-input sub-check-crear" type="checkbox"
+                                                    name="permiso_{{ slug }}_crear" id="chk_{{ slug }}_crear"
+                                                    data-group="{{ grup_idx }}" data-action="crear"
+                                                    onchange="updateMaster(this)">
+                                            </label>
+                                        </td>
+                                        <td class="text-center">
+                                            <label class="form-check form-check-single form-switch">
+                                                <input class="form-check-input sub-check-editar" type="checkbox"
+                                                    name="permiso_{{ slug }}_editar" id="chk_{{ slug }}_editar"
+                                                    data-group="{{ grup_idx }}" data-action="editar"
+                                                    onchange="updateMaster(this)">
+                                            </label>
+                                        </td>
+                                        <td class="text-center">
+                                            <label class="form-check form-check-single form-switch">
+                                                <input class="form-check-input sub-check-borrar" type="checkbox"
+                                                    name="permiso_{{ slug }}_borrar" id="chk_{{ slug }}_borrar"
+                                                    data-group="{{ grup_idx }}" data-action="borrar"
+                                                    onchange="updateMaster(this)">
+                                            </label>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-link link-secondary" data-bs-dismiss="modal">Cerrar</button>
+                    <button type="submit" class="btn btn-primary ms-auto">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Eliminar Perfil -->
+<div class="modal modal-blur fade" id="modal-delete-perfil" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            <div class="modal-status bg-danger"></div>
+            <div class="modal-body text-center py-4">
+                <i class="ti ti-alert-triangle text-danger mb-2" style="font-size: 3rem;"></i>
+                <h3>¿Estás seguro?</h3>
+                <div class="text-muted">¿Realmente desea eliminar el perfil <strong id="strong-delete-nombre"></strong>?
+                    Esta acción no se puede deshacer y desvinculará a los usuarios asociados.</div>
+            </div>
+            <div class="modal-footer">
+                <div class="w-100">
+                    <div class="row">
+                        <div class="col"><a href="#" class="btn btn-white w-100" data-bs-dismiss="modal">Cancelar</a>
+                        </div>
+                        <div class="col">
+                            <form id="form-delete-perfil" method="post">
+                                <button type="submit" class="btn btn-danger w-100">Eliminar</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function toggleGroup(master) {
+        const group = master.getAttribute('data-group');
+        const action = master.getAttribute('data-action');
+        const children = document.querySelectorAll(`input[data-group="${group}"][data-action="${action}"]:not(.group-master)`);
+        children.forEach(c => {
+            c.checked = master.checked;
+        });
+    }
+
+    function updateMaster(child) {
+        const group = child.getAttribute('data-group');
+        const action = child.getAttribute('data-action');
+        const master = document.querySelector(`.group-master[data-group="${group}"][data-action="${action}"]`);
+        if (!master) return;
+
+        const children = document.querySelectorAll(`input[data-group="${group}"][data-action="${action}"]:not(.group-master)`);
+        const allChecked = Array.from(children).every(c => c.checked);
+        const noneChecked = Array.from(children).every(c => !c.checked);
+
+        master.checked = allChecked;
+        master.indeterminate = !allChecked && !noneChecked;
+    }
+
+    function editPerfil(id) {
+        fetch(`/api/perfiles/${id}`)
+            .then(r => r.json())
+            .then(data => {
+                document.getElementById('span-nombre-perfil').textContent = data.nombre;
+                document.getElementById('edit-descripcion').value = data.descripcion || '';
+                document.getElementById('edit-activo').value = data.activo ? 'true' : 'false';
+                document.getElementById('form-edit-perfil').action = `/administracion/perfiles/update/${id}`;
+
+                // Limpiar todos los checks primero (incluyendo maestros e indeterminados)
+                const allChecks = document.querySelectorAll('#tbody-permisos input[type="checkbox"]');
+                allChecks.forEach(i => {
+                    i.checked = false;
+                    i.indeterminate = false;
+                });
+
+                // Marcar los permisos que tiene el perfil
+                if (data.permisos) {
+                    data.permisos.forEach(p => {
+                        const chkVer = document.getElementById(`chk_${p.modulo}_ver`);
+                        const chkCrear = document.getElementById(`chk_${p.modulo}_crear`);
+                        const chkEditar = document.getElementById(`chk_${p.modulo}_editar`);
+                        const chkBorrar = document.getElementById(`chk_${p.modulo}_borrar`);
+
+                        if (chkVer) chkVer.checked = p.can_ver;
+                        if (chkCrear) chkCrear.checked = p.can_crear;
+                        if (chkEditar) chkEditar.checked = p.can_editar;
+                        if (chkBorrar) chkBorrar.checked = p.can_borrar;
+                    });
+
+                    // Sincronizar estados maestros después de cargar todo
+                    document.querySelectorAll('.group-master').forEach(m => {
+                        const group = m.getAttribute('data-group');
+                        const action = m.getAttribute('data-action');
+                        const children = document.querySelectorAll(`input[data-group="${group}"][data-action="${action}"]:not(.group-master)`);
+                        const allChecked = Array.from(children).every(c => c.checked);
+                        const noneChecked = Array.from(children).every(c => !c.checked);
+                        m.checked = allChecked;
+                        m.indeterminate = !allChecked && !noneChecked;
+                    });
+                }
+
+                new bootstrap.Modal(document.getElementById('modal-editar-perfil')).show();
+            });
+    }
+
+    function deletePerfil(id, nombre) {
+        document.getElementById('strong-delete-nombre').textContent = nombre;
+        document.getElementById('form-delete-perfil').action = `/administracion/perfiles/delete/${id}`;
+        new bootstrap.Modal(document.getElementById('modal-delete-perfil')).show();
+    }
+</script>
+{% endblock %}

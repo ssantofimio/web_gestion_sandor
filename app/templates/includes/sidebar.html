@@ -1,0 +1,81 @@
+<aside class="navbar navbar-vertical navbar-expand-lg" data-bs-theme="dark">
+    <div class="container-fluid">
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#sidebar-menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <h1 class="navbar-brand navbar-brand-autodark">
+            <a href="/">
+                <img src="https://preview.tabler.io/static/logo.svg" width="110" height="32" alt="Tabler"
+                    class="navbar-brand-image">
+            </a>
+        </h1>
+        <div class="navbar-nav flex-row d-lg-none">
+            <div class="nav-item dropdown">
+                <a href="#" class="nav-link d-flex lh-1 text-reset p-0" data-bs-toggle="dropdown"
+                    aria-label="Open user menu">
+                    <span class="avatar avatar-sm"
+                        style="background-image: url(https://preview.tabler.io/static/avatars/000m.jpg)"></span>
+                </a>
+                <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
+                    <a href="/logout" class="dropdown-item">Logout</a>
+                </div>
+            </div>
+        </div>
+        <div class="collapse navbar-collapse" id="sidebar-menu">
+            <ul class="navbar-nav pt-lg-3">
+                <li class="nav-item active">
+                    <a class="nav-link" href="/">
+                        <span class="nav-link-icon d-md-none d-lg-inline-block">
+                            <i class="ti ti-home" style="font-size: 1.2rem;"></i>
+                        </span>
+                        <span class="nav-link-title">Inicio</span>
+                    </a>
+                </li>
+                <li
+                    class="nav-item dropdown {% if request.url.path.startswith('/empresas') or request.url.path.startswith('/contratos') %}active{% endif %}">
+                    <a class="nav-link dropdown-toggle" href="#sidebar-config" data-bs-toggle="dropdown"
+                        data-bs-auto-close="outside" role="button" aria-expanded="false">
+                        <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-settings"
+                                style="font-size: 1.2rem;"></i></span>
+                        <span class="nav-link-title">Configuración</span>
+                    </a>
+                    <div class="dropdown-menu">
+                        <div class="dropdown-menu-columns">
+                            <div class="dropdown-menu-column">
+                                <a class="dropdown-item" href="/empresas">Empresas</a>
+                                <a class="dropdown-item" href="/contratos">Contratos (Clientes)</a>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+
+                <li class="nav-item dropdown {% if request.url.path.startswith('/administracion') %}active{% endif %}">
+                    <a class="nav-link dropdown-toggle" href="#sidebar-admin" data-bs-toggle="dropdown"
+                        data-bs-auto-close="outside" role="button" aria-expanded="false">
+                        <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-briefcase"
+                                style="font-size: 1.2rem;"></i></span>
+                        <span class="nav-link-title">Administración</span>
+                    </a>
+                    <div class="dropdown-menu">
+                        <div class="dropdown-menu-columns">
+                            <div class="dropdown-menu-column">
+                                <a class="dropdown-item" href="/administracion/perfiles_laborales">Perfiles
+                                    Laborales</a>
+                                <a class="dropdown-item" href="/administracion/cargos">Cargos</a>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="/logout">
+                        <span class="nav-link-icon d-md-none d-lg-inline-block">
+                            <i class="ti ti-logout" style="font-size: 1.2rem;"></i>
+                        </span>
+                        <span class="nav-link-title">Cerrar Sesión</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</aside>

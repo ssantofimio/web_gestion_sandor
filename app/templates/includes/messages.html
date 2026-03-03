@@ -1,0 +1,47 @@
+<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1100">
+    {% if request.query_params.get('success') %}
+    {% set msg = "" %}
+    {% if request.query_params.get('success') == 'created' %}{% set msg = "Registro creado correctamente." %}{% endif %}
+    {% if request.query_params.get('success') == 'updated' %}{% set msg = "Registro actualizado correctamente." %}{%
+    endif %}
+    {% if request.query_params.get('success') == 'deleted' %}{% set msg = "Registro eliminado correctamente." %}{% endif
+    %}
+
+    <div id="toast-success" class="toast align-items-center text-white bg-success border-0" role="alert"
+        aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+            <div class="toast-body">
+                <i class="ti ti-check me-2"></i> {{ msg }}
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"
+                aria-label="Close"></button>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if request.query_params.get('error') == 'dependency' %}
+    <div id="toast-error" class="toast align-items-center text-white bg-danger border-0" role="alert"
+        aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+            <div class="toast-body">
+                <i class="ti ti-alert-triangle me-2"></i> No se puede eliminar: tiene datos asociados.
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"
+                aria-label="Close"></button>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const toastElList = [].slice.call(document.querySelectorAll('.toast'));
+        const toastList = toastElList.map(function (toastEl) {
+            return new bootstrap.Toast(toastEl, {
+                autohide: true,
+                delay: 3000
+            });
+        });
+        toastList.forEach(toast => toast.show());
+    });
+</script>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sin Perfil Asignado - Gestión SANDOR</title>
+    <link href="/static/css/tabler.min.css" rel="stylesheet" />
+    <script>
+        (function () {
+            const theme = localStorage.getItem('tablerTheme') || 'light';
+            document.documentElement.setAttribute('data-bs-theme', theme);
+        })();
+    </script>
+    <style>
+        @import url('https://rsms.me/inter/inter.css');
+
+        :root {
+            --tblr-font-sans-serif: 'Inter var', sans-serif;
+        }
+
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--tblr-body-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--tblr-font-sans-serif);
+        }
+
+        .sp-img {
+            /* Elimina el fondo blanco de la imagen visualmente */
+            mix-blend-mode: multiply;
+            max-height: 340px;
+            width: auto;
+        }
+
+        [data-bs-theme="dark"] .sp-img {
+            mix-blend-mode: screen;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="text-center px-4" style="max-width: 680px; width: 100%;">
+        <img src="/static/img/sin_perfil_v3.png?v=2" class="sp-img mb-3" alt="Sin Perfil Asignado">
+
+        <h1 class="fw-bold mb-2" style="font-size: 2rem;">Acceso Correcto</h1>
+        <p class="text-secondary mb-4" style="font-size: 1.1rem;">
+            Tu inicio de sesión fue exitoso, pero aún <strong>no tienes un perfil de permisos asignado</strong> en el
+            sistema.
+        </p>
+
+        <div class="alert alert-warning d-inline-flex align-items-center gap-3 px-4 py-3 rounded-3 text-start mb-4">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" stroke-width="2"
+                stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" class="flex-shrink-0">
+                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                <path d="M12 9v4" />
+                <path
+                    d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.535a1.914 1.914 0 0 0 -3.274 0z" />
+                <path d="M12 16h.01" />
+            </svg>
+            <div>
+                <strong style="font-size: 1rem;">Usuario sin perfil asignado.</strong><br>
+                Contacte al administrador del sistema para solicitar sus permisos de acceso.
+            </div>
+        </div>
+
+        <a href="/login" class="btn btn-outline-secondary px-4">Volver al inicio de sesión</a>
+    </div>
+</body>
+
+</html>

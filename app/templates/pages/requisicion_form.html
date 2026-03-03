@@ -1,0 +1,550 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Editar' if requisicion else 'Nueva' }} Requisición de Personal - Gestión SANDOR{% endblock %}
+
+{% block page_pretitle %}Gestión Humana{% endblock %}
+{% block page_title %}
+{{ 'Requisición #' ~ requisicion.id if requisicion else 'Nueva Requisición' }}
+{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/css/tom-select.bootstrap5.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+<style>
+    .ts-dropdown {
+        z-index: 1060 !important;
+    }
+
+    .ts-control {
+        border-color: #e6e7e9 !important;
+        padding: 0.5rem 0.75rem !important;
+    }
+
+    .ts-wrapper.single .ts-control::after {
+        border-width: 1px 1px 0 0 !important;
+    }
+
+    /* Soporte para Modo Oscuro en Requisiciones */
+    .inner-block {
+        background-color: #f8f9fa !important;
+        border: 1px solid #e6e7e9 !important;
+        border-radius: 8px;
+    }
+
+    [data-bs-theme='dark'] .inner-block {
+        background-color: rgba(255, 255, 255, 0.03) !important;
+        border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+</style>
+{% endblock %}
+
+{% block page_actions %}
+<a href="/gestion_humana/requisiciones" class="btn btn-outline-secondary">
+    <i class="ti ti-arrow-left me-2"></i> Volver al listado
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="row row-cards">
+    <div class="col-12">
+        <form
+            action="{{ '/gestion_humana/requisiciones/update/' ~ requisicion.id if requisicion else '/gestion_humana/requisiciones/create' }}"
+            method="post" id="requisicionForm" class="card">
+
+            <!-- Cabecera Simple -->
+            <div class="card-header d-flex justify-content-between align-items-center py-2">
+                <h3 class="card-title text-muted shadow-none mb-0">
+                    <i class="ti ti-settings me-1"></i> Configuración de la Requisición
+                </h3>
+                {% if requisicion %}
+                <div class="d-flex align-items-center">
+                    <label class="form-check form-switch mb-0">
+                        <input class="form-check-input" type="checkbox" name="estado_requision" value="1" {% if
+                            requisicion.estado_requision==1 %}checked{% endif %}>
+                        <span
+                            class="form-check-label fw-bold {% if requisicion.estado_requision == 1 %}text-success{% else %}text-danger{% endif %}">
+                            {{ 'ACTIVA' if requisicion.estado_requision == 1 else 'INACTIVA' }}
+                        </span>
+                    </label>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="card-body">
+                <div id="form-alerts"></div>
+                <!-- Encabezado Maestro Refinado -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label required">Perfil Laboral</label>
+                            <select name="fk_perfil" id="fk_perfil" class="form-select ts-select" required>
+                                <option value="">Seleccione un perfil...</option>
+                                {% for perfil in perfiles %}
+                                <option value="{{ perfil.id }}" {% if requisicion and requisicion.fk_perfil==perfil.id
+                                    %}selected{% endif %}>
+                                    {{ perfil.perfil }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Contrato</label>
+                            <div class="form-control bg-light d-flex align-items-center mb-0">
+                                <i class="ti ti-file-text me-2 text-primary"></i>
+                                <span id="contrato_nombre_text" class="text-truncate">
+                                    {{ requisicion.perfil.contrato.nombre_completo if requisicion and requisicion.perfil
+                                    and requisicion.perfil.contrato else 'Detección automática...' }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label required">Tipo Contrato</label>
+                            <select name="tipo_contrato" class="form-select" required>
+                                <option value="">Seleccione</option>
+                                <option value="INDEFINIDO" {% if requisicion and requisicion.tipo_contrato=='INDEFINIDO'
+                                    %}selected{% endif %}>INDEFINIDO</option>
+                                <option value="OBRA LABOR" {% if requisicion and requisicion.tipo_contrato=='OBRA LABOR'
+                                    %}selected{% endif %}>OBRA LABOR</option>
+                                <option value="TERMINO FIJO" {% if requisicion and
+                                    requisicion.tipo_contrato=='TERMINO FIJO' %}selected{% endif %}>TERMINO FIJO
+                                </option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label required">Cantidad Requerida</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="ti ti-users"></i></span>
+                                <input type="number" name="cantidad_requerida" class="form-control"
+                                    value="{{ requisicion.cantidad_requerida if requisicion else 1 }}" min="1" required>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sistema de Pestañas -->
+                <div class="card-tabs">
+                    <ul class="nav nav-tabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <a href="#tab-otros" class="nav-link active" data-bs-toggle="tab" aria-selected="true"
+                                role="tab">
+                                <i class="ti ti-notes me-2"></i>Datos Requisición
+                            </a>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <a href="#tab-sedes" class="nav-link" data-bs-toggle="tab" aria-selected="false" role="tab"
+                                tabindex="-1">
+                                <i class="ti ti-map-pin me-2"></i>Localización (Sedes)
+                            </a>
+                        </li>
+                    </ul>
+                    <div class="tab-content">
+                        <!-- Pestaña Localización (Sedes) -->
+                        <div id="tab-sedes" class="tab-pane" role="tabpanel">
+                            <div class="p-3 inner-block shadow-sm">
+                                <label class="form-label text-muted mb-2">Desglose por Sedes</label>
+                                <div class="row align-items-end mb-3">
+                                    <div class="col-md-8">
+                                        <select id="sede_selector" class="form-select">
+                                            <option value="">Buscar sede para agregar...</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <button type="button" id="btn_add_sede" class="btn btn-primary w-100">
+                                            <i class="ti ti-plus me-1"></i> Agregar
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="table-responsive">
+                                    <table class="table table-vcenter card-table table-hover" id="sedes_table">
+                                        <thead>
+                                            <tr>
+                                                <th>Sede</th>
+                                                <th>Nombre Completo</th>
+                                                <th class="w-1"></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="sedes_tbody">
+                                            {% if requisicion and requisicion.localizaciones %}
+                                            {% for item in requisicion.localizaciones %}
+                                            <tr data-id="{{ item.sede.id }}">
+                                                <td><i class="ti ti-building me-2 text-muted"></i>{{ item.sede.name }}
+                                                </td>
+                                                <td class="text-muted small">{{ item.sede.complete_name }}</td>
+                                                <td>
+                                                    <input type="hidden" name="localizaciones"
+                                                        value="{{ item.sede.id }}">
+                                                    <button type="button"
+                                                        class="btn btn-icon btn-ghost-danger btn-sm btn-remove-row"
+                                                        title="Eliminar línea">
+                                                        <i class="ti ti-trash"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                            {% else %}
+                                            <tr id="empty_row">
+                                                <td colspan="3" class="text-center text-muted py-5">
+                                                    <div class="empty-icon mb-3">
+                                                        <i class="ti ti-map-2" style="font-size: 48px;"></i>
+                                                    </div>
+                                                    No hay sedes asignadas. Use el buscador de arriba.
+                                                </td>
+                                            </tr>
+                                            {% endif %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Pestaña Datos Requisición -->
+                        <div id="tab-otros" class="tab-pane active show" role="tabpanel">
+                            <div class="p-4 inner-block shadow-sm">
+                                <!-- Fila 1: Salario, Subsidio, Periodo de Pago -->
+                                <div class="row mb-3">
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label required">Salario</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">$</span>
+                                            <input type="text" name="salario" class="form-control format-miles"
+                                                value="{{ requisicion.salario if requisicion else 0 }}"
+                                                inputmode="decimal" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">Subsidio de Transporte</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">$</span>
+                                            <input type="text" name="auxilio_transporte"
+                                                class="form-control format-miles"
+                                                value="{{ requisicion.auxilio_transporte if requisicion else 0 }}"
+                                                inputmode="decimal">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label required">Periodo de Pago</label>
+                                        <select name="forma_pago" class="form-select" required>
+                                            <option value="">Seleccione</option>
+                                            <option value="MENSUAL" {% if requisicion and
+                                                requisicion.forma_pago=='MENSUAL' %}selected{% endif %}>MENSUAL</option>
+                                            <option value="QUINCENAL" {% if requisicion and
+                                                requisicion.forma_pago=='QUINCENAL' %}selected{% endif %}>QUINCENAL
+                                            </option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <!-- Fila 2: Horas, Ciudad, Jornada -->
+                                <div class="row">
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label required">Horas Semanales</label>
+                                        <div class="input-group">
+                                            <input type="number" name="horas_semanales" class="form-control"
+                                                value="{{ requisicion.horas_semanales if requisicion else 48 }}"
+                                                required>
+                                            <span class="input-group-text">horas</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label required">Ciudad Servicio</label>
+                                        <select name="fk_ciudad_servicio" id="fk_ciudad_servicio"
+                                            class="form-select ts-select" required>
+                                            <option value="">Seleccione...</option>
+                                            {% for municipio in municipios %}
+                                            <option value="{{ municipio.id }}" {% if requisicion and
+                                                requisicion.fk_ciudad_servicio==municipio.id %}selected{% endif %}>
+                                                {{ municipio.nombre_completo }}
+                                            </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label required">Jornada</label>
+                                        <select name="jornada" class="form-select" required>
+                                            <option value="">Seleccione</option>
+                                            <option value="COMPLETO" {% if requisicion and
+                                                requisicion.jornada=='COMPLETO' %}selected{% endif %}>COMPLETO</option>
+                                            <option value="MEDIO TIEMPO" {% if requisicion and
+                                                requisicion.jornada=='MEDIO TIEMPO' %}selected{% endif %}>MEDIO TIEMPO
+                                            </option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="row mt-3 border-top pt-3">
+                                    <div class="col-12 mb-2"><label class="form-label text-primary fw-bold">Auxilios y
+                                            Beneficios</label></div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label small">Rodamiento</label>
+                                        <input type="text" name="rodamiento" class="form-control format-miles"
+                                            value="{{ requisicion.rodamiento if requisicion else 0 }}"
+                                            inputmode="decimal">
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label small">Bonus Extralegal</label>
+                                        <input type="text" name="auxilio_extralegal" class="form-control format-miles"
+                                            value="{{ requisicion.auxilio_extralegal if requisicion else 0 }}"
+                                            inputmode="decimal">
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label small">Valor Variable</label>
+                                        <input type="text" name="valor_variable" class="form-control format-miles"
+                                            value="{{ requisicion.valor_variable if requisicion else 0 }}"
+                                            inputmode="decimal">
+                                    </div>
+                                </div>
+
+                                <div class="row mt-3 border-top pt-3">
+                                    <div class="col-12 mb-3">
+                                        <label class="form-label">Observaciones y Requerimientos Adicionales</label>
+                                        <textarea name="observacion" class="form-control" rows="5"
+                                            placeholder="Escriba aquí detalles importantes para la selección...">{{ requisicion.observacion if requisicion else '' }}</textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-footer card-footer-seamless mt-auto py-3">
+                <div class="d-flex align-items-center">
+                    <span class="text-muted small me-auto d-none d-md-block">
+                        <i class="ti ti-info-circle me-1"></i> Asegúrese de completar los campos obligatorios (*)
+                    </span>
+                    <div class="d-flex gap-2 ms-auto ms-md-0">
+                        <a href="/gestion_humana/requisiciones" class="btn btn-white">
+                            <i class="ti ti-x me-2"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary shadow-sm px-4">
+                            <i class="ti ti-check me-2"></i> Guardar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/js/tom-select.complete.min.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // Lógica para formateo de miles
+        const inputsMiles = document.querySelectorAll('.format-miles');
+
+        function formatNumber(n) {
+            let val = n.toString().replace(/\D/g, "");
+            return val.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        }
+
+        inputsMiles.forEach(input => {
+            // Formatear al cargar
+            if (input.value) {
+                input.value = formatNumber(input.value);
+            }
+
+            input.addEventListener('input', function (e) {
+                const selectionStart = this.selectionStart;
+                const prevLength = this.value.length;
+                this.value = formatNumber(this.value);
+                const newLength = this.value.length;
+
+                // Intentar mantener la posición del cursor
+                this.setSelectionRange(selectionStart + (newLength - prevLength), selectionStart + (newLength - prevLength));
+            });
+        });
+
+        let tsSedeSelector = null;
+        let availableSedes = [];
+
+        // Manejo del Switch de Estado (Modo Edición)
+        const estadoSwitch = document.querySelector('input[name="estado_requision"]');
+        if (estadoSwitch) {
+            estadoSwitch.addEventListener('change', function () {
+                const label = this.nextElementSibling;
+                if (this.checked) {
+                    label.innerText = 'ACTIVA';
+                    label.classList.remove('text-danger');
+                    label.classList.add('text-success');
+                } else {
+                    label.innerText = 'INACTIVA';
+                    label.classList.remove('text-success');
+                    label.classList.add('text-danger');
+                }
+            });
+        }
+
+        // Perfil Selector
+        const perfilSelector = document.getElementById('fk_perfil');
+        const tsPerfil = new TomSelect(perfilSelector, {
+            plugins: ['dropdown_input'],
+            copyClassesToDropdown: false,
+            dropdownClass: 'dropdown-menu ts-dropdown',
+            optionClass: 'dropdown-item',
+            placeholder: 'Seleccione un perfil...',
+            allowEmptyOption: true,
+            maxOptions: null,
+        });
+
+        // Ciudad Selector
+        new TomSelect('#fk_ciudad_servicio', {
+            plugins: ['dropdown_input'],
+            copyClassesToDropdown: false,
+            dropdownClass: 'dropdown-menu ts-dropdown',
+            optionClass: 'dropdown-item',
+            placeholder: 'Ciudad...',
+            maxOptions: null,
+        });
+
+        // Sede Selector
+        tsSedeSelector = new TomSelect('#sede_selector', {
+            copyClassesToDropdown: false,
+            dropdownClass: 'dropdown-menu ts-dropdown',
+            optionClass: 'dropdown-item',
+            controlInput: '<input type="text">',
+            valueField: 'id',
+            labelField: 'complete_name',
+            searchField: 'complete_name',
+            placeholder: 'Buscar sede...',
+        });
+
+        async function loadProfileSedes(perfilId) {
+            console.log("Cargando detalles para perfil ID:", perfilId);
+            const statusEl = document.getElementById('contrato_nombre_text');
+            if (!perfilId) {
+                console.log("No hay perfilId, reseteando...");
+                if (statusEl) statusEl.innerText = 'Detección automática...';
+                if (tsSedeSelector) tsSedeSelector.clearOptions();
+                availableSedes = [];
+                return;
+            }
+
+            if (statusEl) statusEl.innerHTML = '<span class="spinner-border spinner-border-sm text-primary me-2"></span> Buscando contrato...';
+
+            try {
+                const url = `/api/perfiles/${perfilId}/detalles`;
+                console.log("Fetching:", url);
+                const response = await fetch(url);
+                const data = await response.json();
+                console.log("Datos recibidos:", data);
+
+                if (data.error) throw new Error(data.error);
+
+                if (statusEl) statusEl.innerText = data.contrato_nombre;
+                availableSedes = data.sedes || [];
+
+                if (tsSedeSelector) {
+                    tsSedeSelector.clearOptions();
+                    tsSedeSelector.addOptions(availableSedes);
+                }
+            } catch (error) {
+                console.error("Error cargando perfil:", error);
+                if (statusEl) statusEl.innerText = 'Error: ' + error.message;
+            }
+        }
+
+
+        tsPerfil.on('change', function (value) {
+            console.log("Perfil cambiado a:", value);
+            const currentRows = document.querySelectorAll('#sedes_tbody tr[data-id]');
+            if (currentRows.length > 0) {
+                if (confirm("Al cambiar el perfil se filtrarán las sedes del nuevo contrato. ¿Desea limpiar las líneas actuales?")) {
+                    document.getElementById('sedes_tbody').innerHTML = '<tr id="empty_row"><td colspan="3" class="text-center text-muted py-5">Seleccione una sede de la lista.</td></tr>';
+                }
+            }
+            loadProfileSedes(value);
+        });
+
+        // Forzar disparador inicial si ya hay un valor seleccionado
+        setTimeout(() => {
+            const initialValue = tsPerfil.getValue();
+            console.log("Valor inicial del perfil:", initialValue);
+            if (initialValue) {
+                loadProfileSedes(initialValue);
+            }
+        }, 500);
+
+        document.getElementById('btn_add_sede').addEventListener('click', function () {
+            const sedeId = tsSedeSelector.getValue();
+            if (!sedeId) return;
+
+            if (document.querySelector(`#sedes_tbody tr[data-id="${sedeId}"]`)) {
+                alert("Esta sede ya está incluida en la lista.");
+                return;
+            }
+
+            const sedeData = availableSedes.find(s => s.id == sedeId);
+            if (!sedeData) return;
+
+            const emptyRow = document.getElementById('empty_row');
+            if (emptyRow) emptyRow.remove();
+
+            const tbody = document.getElementById('sedes_tbody');
+            const newRow = document.createElement('tr');
+            newRow.setAttribute('data-id', sedeId);
+            newRow.className = 'animate__animated animate__fadeIn';
+            newRow.innerHTML = `
+                <td><i class="ti ti-building me-2 text-muted"></i>${sedeData.name}</td>
+                <td class="text-muted small">${sedeData.complete_name}</td>
+                <td>
+                    <input type="hidden" name="localizaciones" value="${sedeId}">
+                    <button type="button" class="btn btn-icon btn-ghost-danger btn-sm btn-remove-row">
+                        <i class="ti ti-trash"></i>
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(newRow);
+            tsSedeSelector.clear();
+        });
+
+        document.getElementById('sedes_tbody').addEventListener('click', function (e) {
+            const btn = e.target.closest('.btn-remove-row');
+            if (btn) {
+                btn.closest('tr').remove();
+                if (document.querySelectorAll('#sedes_tbody tr').length === 0) {
+                    document.getElementById('sedes_tbody').innerHTML = '<tr id="empty_row"><td colspan="3" class="text-center text-muted py-5"><div class="empty-icon mb-3"><i class="ti ti-map-2" style="font-size: 48px;"></i></div>No hay sedes asignadas. Use el buscador de arriba.</td></tr>';
+                }
+            }
+        });
+
+        // Validación final y limpieza de puntos antes de enviar
+        document.getElementById('requisicionForm').addEventListener('submit', function (e) {
+            // Limpiar puntos de los campos con formato miles antes de enviar
+            inputsMiles.forEach(input => {
+                input.value = input.value.replace(/\./g, '');
+            });
+
+            const sedesCount = document.querySelectorAll('input[name="localizaciones"]').length;
+            if (sedesCount === 0) {
+                e.preventDefault();
+
+                const alertHtml = `
+                <div class="alert alert-important alert-danger alert-dismissible animate__animated animate__fadeInDown" role="alert">
+                    <div class="d-flex">
+                        <div>
+                            <i class="ti ti-alert-circle me-3" style="font-size: 1.5rem;"></i>
+                        </div>
+                        <div>
+                            <h4 class="alert-title">Acción denegada</h4>
+                            <div>Debe asociar por lo menos una sala (sede) a esta requisición antes de guardarla.</div>
+                        </div>
+                    </div>
+                    <a class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="close"></a>
+                </div>`;
+
+                document.getElementById('form-alerts').innerHTML = alertHtml;
+                document.getElementById('form-alerts').scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+                // Cambia a la pestaña de sedes automáticamente
+                const tabSedes = new bootstrap.Tab(document.querySelector('a[href="#tab-sedes"]'));
+                tabSedes.show();
+            }
+        });
+    });
+</script>
+{% endblock %}

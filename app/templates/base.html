@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+  <title>{% block title %}Gestión SANDOR{% endblock %}</title>
+  {% set _fav = '/static/' + settings.APP_FAVICON if settings.APP_FAVICON else '/static/sandor.ico' %}
+  <link rel="icon" type="image/x-icon" href="{{ _fav }}">
+  <link rel="icon" type="image/x-icon" href="{{ _fav }}" sizes="16x16">
+  <link rel="icon" type="image/x-icon" href="{{ _fav }}" sizes="32x32">
+  <link rel="icon" type="image/x-icon" href="{{ _fav }}" sizes="48x48">
+  <link rel="icon" type="image/x-icon" href="{{ _fav }}" sizes="64x64">
+  <link rel="apple-touch-icon" href="{{ _fav }}" sizes="180x180">
+  <meta name="msapplication-TileImage" content="{{ _fav }}">
+  <!-- CSS files -->
+  <link href="/static/css/tabler.min.css" rel="stylesheet" />
+  <link href="/static/css/tabler-vendors.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+  <script>
+    (function () {
+      const urlParams = new URLSearchParams(window.location.search);
+      let theme = urlParams.get('theme');
+      if (theme) {
+        localStorage.setItem('tablerTheme', theme);
+        // Limpiar el parámetro de la URL para mayor limpieza si es necesario, 
+        // aunque Tabler a veces lo deja. Aquí lo guardamos y aplicamos.
+      } else {
+        theme = localStorage.getItem('tablerTheme') || 'light';
+      }
+      document.documentElement.setAttribute('data-bs-theme', theme);
+    })();
+  </script>
+  <style>
+    @import url('https://rsms.me/inter/inter.css');
+
+    :root {
+      --tblr-font-sans-serif: 'Inter var', -apple-system, BlinkMacSystemFont, San Francisco, Segoe UI, Roboto, Helvetica Neue, sans-serif;
+    }
+
+    body {
+      font-feature-settings: "cv03", "cv04", "cv11";
+      font-size: 0.8125rem;
+      /* ~13px para ganar espacio real */
+    }
+
+    /* Overflow controlado: solo se activa por paginas que lo necesitan */
+    body.page-overflow-clip {
+      overflow-x: clip !important;
+    }
+
+    /* Restaurar menú a su tamaño original (14px) */
+    .sticky-top {
+      font-size: 0.875rem;
+    }
+
+    /* Ocultar barra azul inferior de enlaces activos en Navbar (Tabler) */
+    .navbar-expand-md .navbar-nav .nav-link::after,
+    .navbar-expand-md .navbar-nav .active>.nav-link::after,
+    .navbar-expand-md .navbar-nav .nav-item.active::after {
+      display: none !important;
+      content: none !important;
+    }
+
+    .navbar-expand-md .navbar-nav .nav-item .nav-link,
+    .navbar-expand-md .navbar-nav .nav-item.active .nav-link {
+      box-shadow: none !important;
+    }
+
+    /* Estilo de fondo suave para la pestaña activa y hover (Adaptativo) */
+    .navbar-expand-md .navbar-nav .nav-item.active .nav-link {
+      background-color: rgba(var(--tblr-emphasis-color-rgb, 0, 0, 0), 0.06);
+      border-radius: 4px;
+      font-weight: 500;
+    }
+
+    .navbar-expand-md .navbar-nav .nav-item .nav-link:hover {
+      background-color: rgba(var(--tblr-emphasis-color-rgb, 0, 0, 0), 0.04);
+      border-radius: 4px;
+    }
+
+    /* Forzar ocultación de iconos de tema según el modo activo (sin romper alineación) */
+    [data-bs-theme="dark"] .js-theme-dark-icon,
+    [data-bs-theme="light"] .js-theme-light-icon {
+      display: none !important;
+    }
+
+    /* Columna de acciones fija al final de la tabla */
+    .table-col-actions {
+      position: sticky !important;
+      right: 0 !important;
+      background-color: var(--tblr-card-bg, #fff) !important;
+      z-index: 10 !important;
+      padding-left: 4px !important;
+      padding-right: 4px !important;
+      width: 1%;
+      box-shadow: -2px 0 5px rgba(0, 0, 0, 0.05);
+      opacity: 1 !important;
+    }
+
+    thead .table-col-actions {
+      z-index: 1001 !important;
+      /* Por encima del thead sticky normal */
+    }
+
+    /* Resaltar fila al hacer hover */
+    .table tbody tr:hover {
+      background-color: rgba(var(--tblr-primary-rgb), 0.04) !important;
+    }
+
+    /* La columna de acciones cambia de color con el resto de la fila */
+    .table tbody tr:hover .table-col-actions {
+      background-color: #f6f8fb !important;
+      /* Color sólido para hover (light) */
+    }
+
+    [data-bs-theme="dark"] .table tbody tr:hover .table-col-actions {
+      background-color: #202b3a !important;
+      /* Color sólido para hover (dark) */
+    }
+
+    /* Fix para dropdown hacia arriba - asegura que se muestre por encima del boton */
+    .dropdown.dropup .dropdown-menu {
+      margin-bottom: 0.5rem !important;
+    }
+
+    /* Estilo Seamless para pies de página (idéntico a modales) */
+    .card-footer-seamless {
+      background-color: transparent !important;
+      border-top: 1px solid var(--tblr-border-color) !important;
+      padding: 1rem 1.25rem !important;
+    }
+
+    /* Corrección global de manchas blancas en modo oscuro para bg-light */
+    [data-bs-theme="dark"] .bg-light,
+    [data-bs-theme="dark"] .card-footer.bg-light {
+      background-color: var(--tblr-bg-surface) !important;
+    }
+
+    /* Ajuste de tamaño de iconos en botones */
+    .btn i.ti {
+      font-size: 1.25rem;
+      stroke-width: 2;
+      vertical-align: middle;
+      line-height: 1;
+    }
+
+    /* Asegurar que el icono no desplace el texto */
+    .btn i.ti+span,
+    .btn i.ti+text,
+    .btn i.ti.me-2 {
+      margin-right: 0.5rem !important;
+    }
+
+    /* Dropdown moderno con flecha (notch) */
+    .dropdown-menu-arrow {
+      margin-top: 0.5rem !important;
+    }
+
+    /* Flecha superior (dropdown normal) */
+    .dropdown-menu-arrow::before {
+      content: "";
+      position: absolute;
+      top: -6px;
+      right: 12px;
+      width: 12px;
+      height: 12px;
+      background: inherit;
+      /* Hereda el fondo del menu (blanco o oscuro) */
+      border-left: 1px solid var(--tblr-border-color);
+      border-top: 1px solid var(--tblr-border-color);
+      transform: rotate(45deg);
+      z-index: -1;
+    }
+
+    /* Flecha inferior (dropup) */
+    .dropup .dropdown-menu-arrow {
+      margin-top: 0 !important;
+      margin-bottom: 0.5rem !important;
+    }
+
+    .dropup .dropdown-menu-arrow::before {
+      top: auto;
+      bottom: -6px;
+      border-left: 0;
+      border-top: 0;
+      border-right: 1px solid var(--tblr-border-color);
+      border-bottom: 1px solid var(--tblr-border-color);
+    }
+
+    /* Flecha lateral (dropstart - apertura a la izquierda) */
+    .dropstart .dropdown-menu-arrow {
+      margin-top: 0 !important;
+      margin-right: 0.5rem !important;
+    }
+
+    /* Posición por defecto (centrada o start) */
+    .dropstart .dropdown-menu-arrow::before {
+      top: 10px;
+      right: -6px;
+      left: auto;
+      border-left: 0;
+      border-top: 1px solid var(--tblr-border-color);
+      border-right: 1px solid var(--tblr-border-color);
+      border-bottom: 0;
+      transform: rotate(45deg);
+    }
+
+    /* Ajuste dinámico basado en Popper (cuando se desplaza/flip) */
+    .dropstart .dropdown-menu[data-popper-placement="left-start"]::before {
+      top: 10px;
+      bottom: auto;
+    }
+
+    .dropstart .dropdown-menu[data-popper-placement="left-end"]::before {
+      top: auto;
+      bottom: 10px;
+    }
+
+    .dropstart .dropdown-menu[data-popper-placement="left"]::before {
+      top: 50%;
+      bottom: auto;
+      margin-top: -6px;
+    }
+
+    /* Estilo cuadrado para el botón de opciones */
+    .btn-action-modern {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border: 1px solid var(--tblr-border-color) !important;
+      border-radius: 4px !important;
+      background-color: var(--tblr-card-bg, #fff) !important;
+      color: var(--tblr-muted) !important;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .btn-action-modern:hover,
+    .btn-action-modern.show {
+      border-color: var(--tblr-primary) !important;
+      color: var(--tblr-primary) !important;
+      background-color: rgba(var(--tblr-primary-rgb), 0.1) !important;
+    }
+
+    /* Dropdown menu refinements */
+    .dropdown-menu-modern {
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1) !important;
+      border: 1px solid var(--tblr-border-color) !important;
+      padding: 0.5rem 0;
+    }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+
+<body {% block body_class %}{% endblock %}>
+  <script src="/static/js/tabler.min.js" defer></script>
+
+  {% if request.state.is_impersonating %}
+  <div
+    style="background: #f76707; color: #fff; text-align: center; padding: 8px 16px; font-size: 0.875rem; font-weight: 600; position: sticky; top: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; gap: 16px;">
+    <span>
+      <i class="ti ti-user-check me-2"></i>
+      Modo Impersonación: estás viendo el sistema como
+      <strong>{{ ((user.first_name or '') + ' ' + (user.last_name or '')).strip() or user.username }}</strong>
+      &nbsp;({{ user.username }})
+    </span>
+    <a href="/administracion/usuarios/stop-impersonate"
+      style="background: rgba(255,255,255,0.25); color: #fff; padding: 4px 14px; border-radius: 20px; text-decoration: none; font-size: 0.8rem; border: 1px solid rgba(255,255,255,0.5);">
+      <i class="ti ti-logout me-1"></i> Volver a mi cuenta
+    </a>
+  </div>
+  {% endif %}
+
+  <div class="page">
+    <!-- Navbar -->
+    {% include 'includes/navbar.html' %}
+    <div class="page-wrapper">
+
+      <div class="page-header d-print-none">
+        <div class="{% if settings.LAYOUT_FLUID %}container-fluid{% else %}container-xl{% endif %}">
+          <div class="row g-2 align-items-center">
+            <div class="col">
+              <!-- Page pre-title -->
+              <div class="page-pretitle">
+                {% block page_pretitle %}{% endblock %}
+              </div>
+              <h2 class="page-title">
+                {% block page_title %}{% endblock %}
+              </h2>
+            </div>
+            <!-- Page title actions -->
+            <div class="col-auto ms-auto d-print-none">
+              <div class="btn-list">
+                {% block page_actions %}
+                <!-- Espacio para acciones específicas de la página -->
+                {% endblock %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="page-body">
+        <div class="{% if settings.LAYOUT_FLUID %}container-fluid{% else %}container-xl{% endif %}">
+          {% include 'includes/messages.html' %}
+          {% block content %}{% endblock %}
+        </div>
+      </div>
+      {% include 'includes/footer.html' %}
+    </div>
+  </div>
+  {% block extra_js %}{% endblock %}
+</body>
+
+</html>

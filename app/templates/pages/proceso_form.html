@@ -1,0 +1,2442 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Editar' if proceso else 'Nuevo' }} Proceso de Selección - Gestión SANDOR{% endblock %}
+
+{% block page_pretitle %}Gestión Humana{% endblock %}
+{% block page_title %}
+<i class="ti ti-route me-2 text-muted"></i>
+{{ 'Administrar Proceso #' ~ proceso.id if proceso else 'Nuevo Proceso' }}
+{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/css/tom-select.bootstrap5.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<style>
+    /* Estilos Ultra-Premium para Flatpickr (Modern/Clean) */
+    .flatpickr-calendar {
+        background: var(--tblr-bg-surface) !important;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04) !important;
+        border: 1px solid var(--tblr-border-color) !important;
+        border-radius: 16px !important;
+        padding: 15px !important;
+        width: 330px !important;
+        font-family: inherit !important;
+    }
+
+    .flatpickr-months {
+        margin-bottom: 10px !important;
+    }
+
+    .flatpickr-months .flatpickr-month {
+        color: var(--tblr-body-color) !important;
+        fill: var(--tblr-body-color) !important;
+        height: 50px !important;
+    }
+
+    .flatpickr-current-month {
+        font-size: 110% !important;
+        font-weight: 500 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 5px !important;
+        padding: 0 !important;
+    }
+
+    .flatpickr-current-month .flatpickr-monthDropdown-months {
+        font-weight: 600 !important;
+        font-size: 1rem !important;
+        padding: 5px 12px !important;
+        border: 1px solid transparent !important;
+        background: #f8fafc !important;
+        border-radius: 8px !important;
+        cursor: pointer !important;
+        color: #334155 !important;
+        appearance: none !important;
+        -webkit-appearance: none !important;
+        transition: all 0.2s ease !important;
+    }
+
+    .flatpickr-current-month .flatpickr-monthDropdown-months:hover {
+        background: #f1f5f9 !important;
+        border-color: #e2e8f0 !important;
+    }
+
+    .numInputWrapper {
+        background: #f8fafc !important;
+        border-radius: 8px !important;
+        padding: 2px 8px !important;
+        transition: all 0.2s ease !important;
+    }
+
+    .numInputWrapper:hover {
+        background: #f1f5f9 !important;
+    }
+
+    .numInputWrapper input.cur-year {
+        font-weight: 600 !important;
+        color: #334155 !important;
+    }
+
+    .numInputWrapper span {
+        display: none !important;
+    }
+
+    .flatpickr-day {
+        border-radius: 10px !important;
+        height: 42px !important;
+        line-height: 42px !important;
+        font-weight: 500 !important;
+        color: #475569 !important;
+        margin: 2px !important;
+        transition: all 0.15s ease !important;
+    }
+
+    .flatpickr-day:hover {
+        background: #f1f5f9 !important;
+        color: var(--tblr-primary) !important;
+    }
+
+    .flatpickr-day.prevMonthDay,
+    .flatpickr-day.nextMonthDay {
+        color: #cbd5e1 !important;
+        opacity: 0.6 !important;
+    }
+
+    .flatpickr-day.prevMonthDay:hover,
+    .flatpickr-day.nextMonthDay:hover {
+        background: #f8fafc !important;
+        opacity: 1 !important;
+    }
+
+    .flatpickr-day.selected,
+    .flatpickr-day.selected:hover {
+        background: var(--tblr-primary) !important;
+        border-color: var(--tblr-primary) !important;
+        color: white !important;
+        box-shadow: 0 4px 6px -1px rgba(0, 137, 255, 0.3) !important;
+    }
+
+    .flatpickr-day.today {
+        border-color: #e2e8f0 !important;
+        color: var(--tblr-primary) !important;
+        font-weight: 700 !important;
+    }
+
+    .flatpickr-weekday {
+        font-weight: 600 !important;
+        color: #94a3b8 !important;
+        text-transform: uppercase !important;
+        font-size: 0.75rem !important;
+    }
+
+    .flatpickr-calendar.arrowTop:before,
+    .flatpickr-calendar.arrowTop:after {
+        display: none !important;
+    }
+
+    .flatpickr-months .flatpickr-prev-month,
+    .flatpickr-months .flatpickr-next-month {
+        padding: 10px !important;
+        color: #64748b !important;
+        fill: #64748b !important;
+        transition: all 0.2s ease !important;
+    }
+
+    .flatpickr-months .flatpickr-prev-month:hover,
+    .flatpickr-months .flatpickr-next-month:hover {
+        color: var(--tblr-primary) !important;
+        fill: var(--tblr-primary) !important;
+        background: #f1f5f9 !important;
+        border-radius: 50% !important;
+    }
+
+    .datepicker,
+    .flatpickr-mobile,
+    .flatpickr-input.form-control {
+        cursor: text !important;
+        background-color: var(--tblr-bg-surface) !important;
+        color: var(--tblr-body-color) !important;
+        padding-left: 0.75rem !important;
+    }
+
+    .flatpickr-input[readonly] {
+        background-color: var(--tblr-bg-surface) !important;
+    }
+
+    /* Ajustes específicos para Modo Oscuro */
+    @media (prefers-color-scheme: dark) {
+        .flatpickr-calendar {
+            background: #1d2735 !important;
+            border-color: #2d3d50 !important;
+        }
+
+        .flatpickr-day {
+            color: #cbd5e1 !important;
+        }
+
+        .flatpickr-day:hover {
+            background: #2d3d50 !important;
+        }
+
+        .flatpickr-current-month .flatpickr-monthDropdown-months,
+        .numInputWrapper {
+            background: #2d3d50 !important;
+            color: #f1f5f9 !important;
+        }
+
+        .grid-overlay {
+            background: #1d2735 !important;
+        }
+
+        .grid-title {
+            color: #f1f5f9 !important;
+        }
+
+        .grid-item {
+            color: #94a3b8 !important;
+        }
+
+        .grid-item:hover {
+            background: #2d3d50 !important;
+        }
+    }
+
+    /* Grillas Dinámicas Estilo Odoo (Mes y Año) */
+    .grid-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: var(--tblr-bg-surface);
+        z-index: 100;
+        display: none;
+        flex-direction: column;
+        border-radius: 16px;
+        animation: fadeIn 0.2s ease;
+    }
+
+    .grid-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 15px;
+        border-bottom: 1px solid #f1f5f9;
+        margin-bottom: 5px;
+    }
+
+    .grid-title {
+        font-weight: 700;
+        color: #1e293b;
+        font-size: 0.95rem;
+    }
+
+    .grid-body {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        padding: 12px;
+        flex-grow: 1;
+    }
+
+    .grid-item {
+        padding: 10px 0;
+        text-align: center;
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: 600;
+        color: #475569;
+        transition: all 0.2s;
+        font-size: 0.9rem;
+    }
+
+    .grid-item:hover {
+        background: #f1f5f9;
+        color: var(--tblr-primary);
+    }
+
+    .grid-item.active {
+        background: var(--tblr-primary);
+        color: #fff;
+        box-shadow: 0 4px 6px -1px rgba(0, 137, 255, 0.3);
+    }
+
+    .grid-nav {
+        cursor: pointer;
+        padding: 6px;
+        color: #64748b;
+        border-radius: 50%;
+        transition: all 0.2s;
+        font-size: 1.1rem;
+    }
+
+    .grid-nav:hover {
+        background: #f1f5f9;
+        color: var(--tblr-primary);
+    }
+
+    /* Ocultar iconos nativos de fecha */
+    input[type="date"]::-webkit-calendar-picker-indicator,
+    input[type="date"]::-webkit-inner-spin-button {
+        display: none;
+        -webkit-appearance: none;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: scale(0.95);
+        }
+
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    .section-container {
+        border: 1px solid var(--tblr-border-color);
+        border-radius: 8px;
+        padding: 1.5rem;
+        background-color: var(--tblr-bg-surface);
+        margin-bottom: 1.5rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .section-title {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--tblr-primary);
+        margin-bottom: 1.25rem;
+        display: flex;
+        align-items: center;
+        border-bottom: 1px solid var(--tblr-border-color);
+        padding-bottom: 0.5rem;
+    }
+
+    .section-title i {
+        margin-right: 0.5rem;
+    }
+
+    .form-check-input:checked {
+        background-color: var(--tblr-primary);
+    }
+
+    .tab-content {
+        padding-top: 0.5rem;
+    }
+
+    .card-header-tabs .nav-link.active {
+        font-weight: 600;
+        border-bottom-color: var(--tblr-primary) !important;
+    }
+
+    .btn-cyan {
+        background-color: #00b5ad;
+        color: white;
+    }
+
+    .btn-cyan:hover {
+        background-color: #009c95;
+        color: white;
+    }
+
+    /* Estilos para pestañas inactivas */
+    .nav-item.disabled-tab {
+        opacity: 0.5;
+        pointer-events: none;
+        cursor: not-allowed;
+    }
+
+    .nav-item.disabled-tab .nav-link {
+        color: var(--tblr-muted) !important;
+        background-color: var(--tblr-bg-hover) !important;
+    }
+
+    /* Corrección para pestañas en modo oscuro */
+    [data-bs-theme='dark'] .nav-tabs .nav-link:not(.active),
+    [data-bs-theme='dark'] .card-header-tabs .nav-link:not(.active) {
+        background-color: transparent !important;
+        color: var(--tblr-muted) !important;
+    }
+
+    [data-bs-theme='dark'] .nav-tabs .nav-link.active,
+    [data-bs-theme='dark'] .card-header-tabs .nav-link.active {
+        background-color: var(--tblr-bg-surface-light, rgba(255, 255, 255, 0.05)) !important;
+        color: var(--tblr-primary) !important;
+    }
+
+    .inner-block {
+        background-color: #f8f9fa !important;
+        border: 1px solid #e6e7e9 !important;
+    }
+
+    [data-bs-theme='dark'] .inner-block {
+        background-color: rgba(255, 255, 255, 0.03) !important;
+        border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+
+    [data-bs-theme='dark'] .text-dark {
+        color: var(--tblr-body-color) !important;
+    }
+
+    [data-bs-theme='dark'] .text-secondary {
+        color: var(--tblr-muted) !important;
+    }
+
+    /* Campos deshabilitados y de solo lectura en modo oscuro */
+    [data-bs-theme='dark'] .form-control:disabled,
+    [data-bs-theme='dark'] .form-select:disabled,
+    [data-bs-theme='dark'] .form-control[readonly] {
+        background-color: rgba(255, 255, 255, 0.05) !important;
+        color: var(--tblr-muted) !important;
+        border-color: var(--tblr-border-color) !important;
+        opacity: 0.8;
+    }
+
+    /* Solución para textos largos en Tom Select */
+    .ts-wrapper:not(.two-lines-wrapper) .ts-control .item {
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        display: block !important;
+        max-width: 100% !important;
+    }
+
+    .ts-dropdown:not(.two-lines-dropdown) .option {
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        max-width: 100% !important;
+    }
+
+    /* Solución para Tom Select de dos líneas */
+    .ts-wrapper.two-lines-wrapper .ts-control {
+        display: flex !important;
+        align-items: flex-start !important;
+        padding-left: 8px !important;
+    }
+
+    .ts-wrapper.two-lines-wrapper .ts-control .item {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        justify-content: center !important;
+        width: 100% !important;
+        white-space: normal !important;
+        margin: 0 !important;
+        padding: 4px 0 !important;
+        text-align: left !important;
+    }
+
+    .ts-wrapper.two-lines-wrapper {
+        min-height: 42px !important;
+        border: 1px solid var(--tblr-border-color) !important;
+        border-radius: 4px !important;
+        background-color: var(--tblr-bg-surface) !important;
+        color: var(--tblr-body-color) !important;
+    }
+
+    .ts-wrapper.two-lines-wrapper .ts-control {
+        border: none !important;
+        box-shadow: none !important;
+        min-height: 42px !important;
+        width: 100%;
+        display: flex !important;
+        align-items: center !important;
+        padding: 0 8px !important;
+    }
+
+    .ts-wrapper.two-lines-wrapper.focus {
+        border-color: #90b1e1 !important;
+        box-shadow: 0 0 0 .25rem rgba(32, 107, 196, .25) !important;
+    }
+
+    .ts-dropdown.two-lines-dropdown .option {
+        white-space: normal !important;
+        text-align: left !important;
+    }
+</style>
+{% endblock %}
+
+{% block page_actions %}
+<a href="/gestion_humana/procesos" class="btn btn-outline-secondary">
+    <i class="ti ti-arrow-left me-2"></i> Volver al listado
+</a>
+{% if proceso %}
+<button type="submit" form="proceso-form" class="btn btn-primary shadow-sm">
+    <i class="ti ti-check me-2"></i> Guardar
+</button>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="row row-cards">
+    <div class="col-12">
+        <form id="proceso-form"
+            action="{{ '/gestion_humana/procesos/update/' ~ proceso.id if proceso else '/gestion_humana/procesos/create' }}"
+            method="post" class="card shadow-sm">
+
+            {% if proceso %}
+            <div class="card-header border-bottom-0">
+                <ul class="nav nav-tabs card-header-tabs" data-bs-toggle="tabs" style="flex: 1;">
+                    <li class="nav-item">
+                        <a href="#tabs-general" class="nav-link active" data-bs-toggle="tab">
+                            <i class="ti ti-info-circle me-2"></i>Datos del Proceso
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#tabs-atraccion" class="nav-link" data-bs-toggle="tab">
+                            <i class="ti ti-magnet me-2"></i>Fase 1: Atracción
+                        </a>
+                    </li>
+                    <li class="nav-item" id="nav-item-seleccion">
+                        <a href="#tabs-seleccion" class="nav-link" data-bs-toggle="tab">
+                            <i class="ti ti-user-check me-2"></i>Fase 2: Selección
+                        </a>
+                    </li>
+                    <li class="nav-item" id="nav-item-contratacion">
+                        <a href="#tabs-contratacion" class="nav-link" data-bs-toggle="tab">
+                            <i class="ti ti-briefcase me-2"></i>Fase 3: Contratación
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            {% endif %}
+
+            <div class="card-body {{ 'pt-0' if proceso }}">
+                <div class="tab-content">
+
+
+                    <!-- Tab: Datos del Proceso -->
+                    <div class="tab-pane active show" id="tabs-general">
+                        <div class="section-container animate__animated animate__fadeIn">
+
+
+                            {% if proceso %}
+                            <!-- Vista de datos completos para procesos existentes -->
+                            <div class="row g-4 align-items-stretch">
+                                <!-- Sección Vacante -->
+                                <div class="col-md-6">
+                                    <div class="card shadow-sm border border-blue-lt h-100">
+                                        <div class="card-header bg-blue-lt text-blue">
+                                            <h5 class="card-title mb-0">
+                                                <i class="ti ti-building me-2"></i>
+                                                Vacante
+                                            </h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row g-3">
+                                                {% if proceso.vacante and proceso.vacante.requisicion %}
+                                                <div class="col-12">
+                                                    <div class="d-flex justify-content-between">
+                                                        <span class="text-muted small">CONTRATO:</span>
+                                                        <span class="fw-medium">{{
+                                                            proceso.vacante.requisicion.perfil.contrato.contrato if
+                                                            proceso.vacante.requisicion and
+                                                            proceso.vacante.requisicion.perfil and
+                                                            proceso.vacante.requisicion.perfil.contrato else 'N/A'
+                                                            }}</span>
+                                                    </div>
+                                                </div>
+                                                <div class="col-12">
+                                                    <div class="d-flex justify-content-between">
+                                                        <span class="text-muted small">CARGO:</span>
+                                                        <span class="fw-medium">{{
+                                                            proceso.vacante.requisicion.perfil.cargo.cargo if
+                                                            proceso.vacante.requisicion.perfil and
+                                                            proceso.vacante.requisicion.perfil.cargo else 'N/A'
+                                                            }}</span>
+                                                    </div>
+                                                </div>
+                                                <div class="col-12">
+                                                    <div class="d-flex justify-content-between">
+                                                        <span class="text-muted small">SALARIO:</span>
+                                                        <span class="fw-medium">${{
+                                                            "{:,}".format(proceso.vacante.requisicion.salario) if
+                                                            proceso.vacante.requisicion.salario else '0' }}</span>
+                                                    </div>
+                                                </div>
+                                                {% endif %}
+                                                <div class="col-12">
+                                                    <div class="d-flex justify-content-between">
+                                                        <span class="text-muted small">ESTADO:</span>
+                                                        <span class="fw-medium">{{ proceso.vacante.nombre_vacante if
+                                                            proceso.vacante else 'N/A' }}</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Sección Candidato -->
+                                <div class="col-md-6">
+                                    <div class="card shadow-sm border border-green-lt h-100">
+                                        <div class="card-header bg-green-lt text-green">
+                                            <h5 class="card-title mb-0">
+                                                <i class="ti ti-user me-2"></i>
+                                                Candidato
+                                            </h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row g-3">
+                                                <div class="col-12">
+                                                    <div class="d-flex justify-content-between">
+                                                        <span class="text-muted small">NOMBRE:</span>
+                                                        <span class="fw-medium">{{ proceso.candidato.nombre_completo if
+                                                            proceso.candidato else 'N/A' }}</span>
+                                                    </div>
+                                                </div>
+                                                <div class="col-12">
+                                                    <div class="d-flex justify-content-between">
+                                                        <span class="text-muted small">CÉDULA DE CIUDADANÍA:</span>
+                                                        <span class="fw-medium">{{ proceso.candidato.identificacion if
+                                                            proceso.candidato else 'N/A' }}</span>
+                                                    </div>
+                                                </div>
+                                                <div class="col-12">
+                                                    <div class="d-flex justify-content-between">
+                                                        <span class="text-muted small">N° CONTACTO:</span>
+                                                        <span class="fw-medium">{{ proceso.candidato.numero_contacto if
+                                                            proceso.candidato.numero_contacto else 'N/A' }} {% if
+                                                            proceso.candidato.numero_contacto2 %}({{
+                                                            proceso.candidato.numero_contacto2 }}){% endif %}</span>
+                                                    </div>
+                                                </div>
+                                                <div class="col-12">
+                                                    <div class="d-flex justify-content-between">
+                                                        <span class="text-muted small">CORREO:</span>
+                                                        <span class="fw-medium">{{ proceso.candidato.correo if
+                                                            proceso.candidato.correo else 'N/A' }}</span>
+                                                    </div>
+                                                </div>
+                                                <div class="col-12">
+                                                    <div class="d-flex justify-content-between">
+                                                        <span class="text-muted small">DIRECCIÓN:</span>
+                                                        <span class="fw-medium">{{ proceso.candidato.direccion if
+                                                            proceso.candidato.direccion else 'N/A' }}</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+
+
+                            {% else %}
+                            <!-- Vista de formulario para nuevos procesos -->
+                            <div class="card shadow-sm border-0 mb-3 rounded-3">
+                                <div class="card-header bg-primary-lt border-bottom-0 py-3">
+                                    <h3 class="card-title text-primary fw-bold">
+                                        <i class="ti ti-plus me-2"></i> Crear Nuevo Proceso
+                                    </h3>
+                                </div>
+                                <div class="card-body">
+                                    <p class="text-muted mb-3">Seleccione el candidato y la vacante para iniciar un
+                                        nuevo proceso de selección. Asegúrese de que ambos estén previamente registrados
+                                        en el sistema.</p>
+
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <div class="form-group mb-0">
+                                                <label class="form-label required fw-semibold text-dark mb-1">
+                                                    <i class="ti ti-user me-1 text-primary"></i> Candidato
+                                                </label>
+                                                <div class="input-icon">
+                                                    <select name="id_candidato"
+                                                        class="form-select ts-select-two-lines border-primary-subtle shadow-none"
+                                                        required {{ 'disabled' if proceso }}>
+                                                        <option value="">Seleccione un candidato...</option>
+                                                        {% for c in candidatos %}
+                                                        <option value="{{ c.id }}"
+                                                            data-subtext="Identificación: {{ c.identificacion }}" {% if
+                                                            proceso and proceso.id_candidato==c.id %}selected{% endif
+                                                            %}>
+                                                            {{ c.first_name }} {{ c.last_name }}
+                                                        </option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </div>
+                                                <small class="form-hint mt-1 text-muted">Busque por nombre o número de
+                                                    identificación.</small>
+                                                {% if proceso %}<input type="hidden" name="id_candidato"
+                                                    value="{{ proceso.id_candidato }}">{% endif %}
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <div class="form-group mb-0">
+                                                <label class="form-label required fw-semibold text-dark mb-1">
+                                                    <i class="ti ti-briefcase me-1 text-primary"></i> Vacante
+                                                </label>
+                                                <div class="input-icon">
+                                                    <select name="id_vacante"
+                                                        class="form-select ts-select-two-lines border-primary-subtle shadow-none"
+                                                        required {{ 'disabled' if proceso }}>
+                                                        <option value="">Seleccione una vacante...</option>
+                                                        {% for v in vacantes %}
+                                                        {% set partes_vacante = v.nombre_vacante.split(' / ') %}
+                                                        <option value="{{ v.id }}"
+                                                            data-subtext="Sede: {{ partes_vacante|last if partes_vacante|length > 1 else 'N/A' }}"
+                                                            {% if (proceso and proceso.id_vacante==v.id) or
+                                                            (vacante_preseleccionada|default(0)|int==v.id) %}selected{%
+                                                            endif %}>
+                                                            {{ v.nombre_vacante }}
+                                                        </option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </div>
+                                                <small class="form-hint mt-1 text-muted">Seleccione la vacante a la que
+                                                    aplicará el candidato.</small>
+                                                {% if proceso %}<input type="hidden" name="id_vacante"
+                                                    value="{{ proceso.id_vacante }}">{% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="card-footer card-footer-seamless px-0 mt-4 d-flex justify-content-end">
+                                        <button type="submit" class="btn btn-primary shadow-sm px-4">
+                                            <i class="ti ti-check me-2"></i> {{ 'Actualizar' if proceso else 'Crear' }}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    {% if proceso %}
+                    <!-- Tab: Fase 1 Atracción -->
+                    <div class="tab-pane" id="tabs-atraccion">
+
+                        <div class="section-container animate__animated animate__fadeIn">
+                            <!-- BLOQUE 1: ANTECEDENTES Y REFERENCIAS -->
+                            <div class="mb-4 p-3 rounded border inner-block">
+                                <h4 class="section-title"><i class="ti ti-shield-check me-1"></i> Antecedentes y
+                                    Resultados Psicotécnicos</h4>
+                                <div class="mb-3" style="max-width: 300px;">
+                                    <label class="form-label text-secondary" for="referido_nuevo">* Tipo de
+                                        Ingreso</label>
+                                    <select name="referido_nuevo" class="form-select ts-select-no-search" required
+                                        id="referido_nuevo">
+                                        <option value="Nuevo" {% if proceso and proceso.referido_nuevo=='Nuevo'
+                                            %}selected{% endif %}>Nuevo</option>
+                                        <option value="Referido" {% if proceso and proceso.referido_nuevo=='Referido'
+                                            %}selected{% endif %}>Referido
+                                        </option>
+                                    </select>
+                                </div>
+                                <div class="row g-2">
+                                    <div class="col-md-3">
+                                        <label class="form-check form-switch p-2 border-0 shadow-none mb-0 h-100"
+                                            style="background:transparent;">
+                                            <input class="form-check-input ms-0 me-2" type="checkbox" name="policia" {%
+                                                if proceso and proceso.policia %}checked{% endif %} required>
+                                            <span class="form-check-label fw-medium text-dark">* Policía</span>
+                                        </label>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-check form-switch p-2 border-0 shadow-none mb-0 h-100"
+                                            style="background:transparent;">
+                                            <input class="form-check-input ms-0 me-2" type="checkbox"
+                                                name="procuraduria" {% if proceso and proceso.procuraduria %}checked{%
+                                                endif %} required>
+                                            <span class="form-check-label fw-medium text-dark">* Procuraduría</span>
+                                        </label>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-check form-switch p-2 border-0 shadow-none mb-0 h-100"
+                                            style="background:transparent;">
+                                            <input class="form-check-input ms-0 me-2" type="checkbox" name="contraloria"
+                                                {% if proceso and proceso.contraloria %}checked{% endif %} required>
+                                            <span class="form-check-label fw-medium text-dark">* Contraloría</span>
+                                        </label>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-check form-switch p-2 border-0 shadow-none mb-0 h-100"
+                                            style="background:transparent;">
+                                            <input class="form-check-input ms-0 me-2" type="checkbox" name="sagrilaf" {%
+                                                if proceso and proceso.sagrilaf %}checked{% endif %} required>
+                                            <span class="form-check-label fw-medium text-dark">* SAGRILAFT</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="row g-3 mt-2">
+                                    <div class="col-md-4">
+                                        <label class="form-label text-secondary" for="pruebas_etikos">* Pruebas
+                                            ETIKOS
+                                            (%)</label>
+                                        <input type="number" step="0.01" name="pruebas_etikos" class="form-control"
+                                            id="pruebas_etikos" value="{{ proceso.pruebas_etikos if proceso else '' }}"
+                                            required placeholder="0">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label text-secondary" for="compliance">* Compliance
+                                            (%)</label>
+                                        <input type="number" step="0.01" name="compliance" class="form-control"
+                                            id="compliance" value="{{ proceso.compliance if proceso else '' }}" required
+                                            placeholder="0">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label text-secondary" for="pruebas_disc">Pruebas
+                                            DISC</label>
+                                        <input type="number" step="0.01" name="pruebas_disc" class="form-control"
+                                            id="pruebas_disc" value="{{ proceso.pruebas_disc if proceso else '' }}"
+                                            placeholder="0">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- BLOQUE 3: CURSOS Y OTRAS EVALUACIONES -->
+                            <div class="mb-4 p-3 rounded border inner-block">
+                                <h4 class="section-title"><i class="ti ti-certificate me-1"></i> Cursos,
+                                    Evaluaciones y
+                                    Anexos</h4>
+                                <div class="row g-2">
+                                    <div class="col-md-4">
+                                        <label class="form-check form-switch p-2 border-0 shadow-none mb-0 h-100"
+                                            style="background:transparent;">
+                                            <input class="form-check-input ms-0 me-2" type="checkbox"
+                                                name="curso_etiqueta_y_protocolo" {% if proceso and
+                                                proceso.curso_etiqueta_y_protocolo %}checked{% endif %}>
+                                            <span class="form-check-label fw-medium text-dark"
+                                                style="font-size: 0.85rem;">Etiqueta y Protocolo</span>
+                                        </label>
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <label class="form-check form-switch p-2 border-0 shadow-none mb-0 h-100"
+                                            style="background:transparent;">
+                                            <input class="form-check-input ms-0 me-2" type="checkbox"
+                                                name="prueba_escritura" {% if proceso and proceso.prueba_escritura
+                                                %}checked{% endif %}>
+                                            <span class="form-check-label fw-medium text-dark"
+                                                style="font-size: 0.85rem;">Prueba Escritura</span>
+                                        </label>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-check form-switch p-2 border-0 shadow-none mb-0 h-100"
+                                            style="background:transparent;">
+                                            <input class="form-check-input ms-0 me-2" type="checkbox"
+                                                name="solicitud_documentos" {% if proceso and
+                                                proceso.solicitud_documentos %}checked{% endif %}>
+                                            <span class="form-check-label fw-medium text-dark"
+                                                style="font-size: 0.85rem;">Solicitud Documentos</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="row g-2 mt-3 align-items-end">
+                                    <div class="col-md-4">
+                                        <label class="form-check form-switch p-2 border-0 shadow-none mb-0 w-100"
+                                            style="background:transparent;">
+                                            <input class="form-check-input ms-0 me-2" type="checkbox"
+                                                id="curso_manipulacion_alimentos" name="curso_manipulacion_alimentos" {%
+                                                if proceso and proceso.curso_manipulacion_alimentos %}checked{% endif
+                                                %}>
+                                            <span class="form-check-label fw-medium text-dark">Curso Manip.
+                                                Alimentos</span>
+                                        </label>
+                                    </div>
+                                    <div class="col-md-8">
+                                        <div id="div_fecha_manipulacion" {% if not (proceso and
+                                            proceso.curso_manipulacion_alimentos) %}style="display: none;" {% endif %}>
+                                            <label class="form-label text-secondary mb-1" for="fecha_curso_manipulacion"
+                                                style="font-size: 0.85rem;">Fecha
+                                                Vencimiento - Curso
+                                                Manipulación</label>
+                                            <input type="text" name="fecha_curso_manipulacion"
+                                                class="form-control datepicker" id="fecha_curso_manipulacion"
+                                                value="{{ proceso.fecha_curso_manipulacion.strftime('%Y-%m-%d') if proceso and proceso.fecha_curso_manipulacion else '' }}"
+                                                {% if proceso and proceso.curso_manipulacion_alimentos %}required{%
+                                                endif %} placeholder="dd/mm/aaaa">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- BLOQUE 4: VACUNACIÓN -->
+                            <div class="mb-4 p-3 rounded border inner-block">
+                                <h4 class="section-title"><i class="ti ti-vaccine me-1"></i> Estado Médico y
+                                    Vacunación
+                                </h4>
+                                <div class="mb-3">
+                                    <label class="form-check form-switch p-2 border-0 shadow-none mb-0 h-100"
+                                        style="background:transparent; display: inline-flex;">
+                                        <input class="form-check-input ms-0 me-2" type="checkbox"
+                                            name="prueba_hospitalaria" {% if proceso and proceso.prueba_hospitalaria
+                                            %}checked{% endif %}>
+                                        <span class="form-check-label fw-medium text-dark"
+                                            style="font-size: 0.85rem;">Prueba Hospitalaria</span>
+                                    </label>
+                                </div>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label text-secondary">¿Tiene Vacunas?</label>
+                                        <select name="tiene_vacunas" class="form-select" id="tiene_vacunas_select">
+                                            <option value="">Seleccione</option>
+                                            <option value="Si" {% if proceso and proceso.vacunas %}selected{% endif %}>
+                                                Sí</option>
+                                            <option value="No" {% if proceso and not proceso.vacunas %}selected{% endif
+                                                %}>No</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6" id="div_cuales_vacunas" {% if not (proceso and
+                                        proceso.vacunas) %}style="display: none;" {% endif %}>
+                                        <label class="form-label text-secondary">¿Cuáles Vacunas? (Detallar)</label>
+                                        <input type="text" name="vacunas" class="form-control" id="vacunas_detalle"
+                                            value="{{ proceso.vacunas if proceso else '' }}"
+                                            placeholder="Describa las vacunas...">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-4 p-3 rounded border inner-block">
+                                <h4 class="section-title"><i class="ti ti-message me-1"></i> Observación General de
+                                    Atracción</h4>
+                                <textarea name="observacion_atraccion" class="form-control" rows="2"
+                                    placeholder="Agregue consideraciones adicionales o notas importantes...">{{ proceso.observacion_atraccion if proceso else '' }}</textarea>
+                            </div>
+
+                            <hr class="my-4">
+
+                            <!-- CAJA DE DECISIÓN Y BOTÓN FINAL -->
+                            <div class="p-3 bg-azure-lt rounded-3 border border-azure shadow-sm">
+                                <div class="row align-items-center">
+                                    <div class="col-md-6 mb-3 mb-md-0">
+                                        <h4 class="mb-1 text-azure"><i class="ti ti-checks me-2"></i>Decisión Final
+                                            de
+                                            Atracción</h4>
+                                        <p class="text-muted mb-0" style="font-size: 0.85rem;">Seleccionar "Aplica"
+                                            habilitará el paso a las fases de Selección y Contratación.</p>
+                                    </div>
+                                    <div class="col-md-6 d-flex justify-content-end align-items-center">
+                                        <div class="me-3 flex-grow-1" style="max-width: 250px;">
+                                            <label class="form-label text-azure fw-bold mb-1">* ¿Pasa a
+                                                Selección?</label>
+                                            <select name="estado_atraccion" class="form-select border-azure border-2"
+                                                required id="estado_atraccion_select">
+                                                <option value="">Seleccione</option>
+                                                <option value="Aplica" {% if proceso and
+                                                    proceso.estado_atraccion=='Aplica' %}selected{% endif %}>Aplica
+                                                </option>
+                                                <option value="Otro" {% if proceso and proceso.estado_atraccion=='Otro'
+                                                    %}selected{% endif %}>Otro
+                                                </option>
+                                                <option value="Rechazado" {% if proceso and
+                                                    proceso.estado_atraccion=='Rechazado' %}selected{% endif %}>
+                                                    Rechazado</option>
+                                            </select>
+                                        </div>
+                                        <div
+                                            class="card-footer card-footer-seamless px-0 mt-4 d-flex justify-content-end">
+                                            <button type="submit" class="btn btn-primary shadow-sm">
+                                                <i class="ti ti-check me-2"></i> Guardar
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+
+                    <!-- Tab: Fase 2 Selección -->
+                    <div class="tab-pane" id="tabs-seleccion">
+                        <div class="section-container animate__animated animate__fadeIn">
+
+                            <!-- BLOQUE 1: EXÁMENES Y VALIDACIONES -->
+                            <div class="mb-4 p-3 rounded border inner-block">
+                                <h4 class="section-title"><i class="ti ti-stethoscope me-1"></i> Resultados Médicos
+                                    y
+                                    Validaciones</h4>
+
+                                <!-- FILA 1: LOS 3 CHECKBOXES -->
+                                <div class="row g-3 align-items-center mb-3">
+                                    <div class="col-md-4">
+                                        <label class="form-check form-switch p-2 border-0 shadow-none mb-0 h-100"
+                                            style="background:transparent;">
+                                            <input class="form-check-input ms-0 me-2" type="checkbox"
+                                                name="cita_examenes_medicos" id="cita_examenes_medicos" value="true" {%
+                                                if proceso and proceso.cita_examenes_medicos %}checked{% endif %}
+                                                required>
+                                            <span class="form-check-label fw-medium text-dark">* Citación a Exámenes
+                                                Médicos</span>
+                                        </label>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-check form-switch p-2 border-0 shadow-none mb-0 h-100"
+                                            style="background:transparent;">
+                                            <input class="form-check-input ms-0 me-2" type="checkbox"
+                                                name="validacion_documentos" id="validacion_documentos" value="true" {%
+                                                if proceso and proceso.validacion_documentos %}checked{% endif %}
+                                                required>
+                                            <span class="form-check-label fw-medium text-dark">* Validación de
+                                                documentos</span>
+                                        </label>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-check form-switch p-2 border-0 shadow-none mb-0 h-100"
+                                            style="background:transparent;">
+                                            <input class="form-check-input ms-0 me-2" type="checkbox"
+                                                name="informe_entrevista" id="informe_entrevista" value="true" {% if
+                                                proceso and proceso.informe_entrevista %}checked{% endif %}>
+                                            <span class="form-check-label fw-medium text-dark">Informe de
+                                                entrevista</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <!-- FILA 2: EXÁMENES Y SEMANAS -->
+                                <div class="row g-3 align-items-center">
+                                    <div class="col-md-8">
+                                        <label class="form-label text-secondary">* Exámenes Médicos</label>
+                                        <select name="resultado_examen" id="resultado_examen" class="form-select"
+                                            required>
+                                            <option value="">Seleccione</option>
+                                            <option value="Aplazado" {% if proceso and
+                                                proceso.resultado_examen=='Aplazado' %}selected{% endif %}>Aplazado
+                                            </option>
+                                            <option value="Aprobo" {% if proceso and proceso.resultado_examen=='Aprobo'
+                                                %}selected{% endif %}>Aprobo
+                                            </option>
+                                            <option value="Rechazado" {% if proceso and
+                                                proceso.resultado_examen=='Rechazado' %}selected{% endif %}>
+                                                Rechazado
+                                            </option>
+                                            <option value="Sin resultado" {% if proceso and
+                                                proceso.resultado_examen=='Sin resultado' %}selected{% endif %}>Sin
+                                                resultado</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label text-secondary">Cantidad Semanas Cotizadas</label>
+                                        <input type="text" name="semanas_cotizadas" class="form-control"
+                                            id="semanas_cotizadas"
+                                            value="{{ proceso.semanas_cotizadas if proceso and proceso.semanas_cotizadas else '' }}">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- BLOQUE 2: OBSERVACIONES -->
+                            <div class="mb-4 p-3 rounded border inner-block">
+                                <h4 class="section-title"><i class="ti ti-message me-1"></i> Observación de
+                                    Selección
+                                </h4>
+                                <input type="text" name="observacion_seleccion" class="form-control"
+                                    id="observacion_seleccion"
+                                    value="{{ proceso.observacion_seleccion if proceso else '' }}"
+                                    placeholder="Ingrese observaciones del proceso de selección...">
+                            </div>
+
+                            <hr class="my-4">
+
+                            <!-- CAJA DE DECISIÓN Y BOTÓN FINAL -->
+                            <div class="p-3 bg-azure-lt rounded-3 border border-azure shadow-sm">
+                                <div class="row align-items-center">
+                                    <div class="col-md-6 mb-3 mb-md-0">
+                                        <h4 class="mb-1 text-azure"><i class="ti ti-circle-check me-2"></i>Decisión
+                                            Final
+                                            de Selección</h4>
+                                        <p class="text-muted mb-0" style="font-size: 0.85rem;">Seleccionar "Aplica"
+                                            habilitará el paso a la fase de Contratación.</p>
+                                    </div>
+                                    <div class="col-md-6 d-flex justify-content-end align-items-center">
+                                        <div class="me-3 flex-grow-1" style="max-width: 250px;">
+                                            <label class="form-label text-azure fw-bold mb-1">* ¿Pasa a
+                                                Contratación?</label>
+                                            <select name="estado_seleccion" id="estado_seleccion"
+                                                class="form-select border-azure border-2" required>
+                                                <option value="">Seleccione</option>
+                                                <option value="Aplica" {% if proceso and
+                                                    proceso.estado_seleccion=='Aplica' %}selected{% endif %}>Aplica
+                                                </option>
+                                                <option value="Otro" {% if proceso and proceso.estado_seleccion=='Otro'
+                                                    %}selected{% endif %}>Otro
+                                                </option>
+                                                <option value="Rechazado" {% if proceso and
+                                                    proceso.estado_seleccion=='Rechazado' %}selected{% endif %}>
+                                                    Rechazado</option>
+                                            </select>
+                                        </div>
+                                        <div
+                                            class="card-footer card-footer-seamless px-0 mt-4 d-flex justify-content-end">
+                                            <button type="submit" class="btn btn-primary shadow-sm">
+                                                <i class="ti ti-check me-2"></i> Guardar
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane" id="tabs-contratacion">
+                        <div class="section-container animate__animated animate__fadeIn">
+
+                            {% set zapsign_link = none %}
+                            {% if proceso %}
+                            {% if proceso.estado_de_propuesta == 'Contrato Enviado' and proceso.documento_firmar %}
+                            {% set zapsign_link = proceso.documento_firmar %}
+                            {% elif proceso.estado_de_propuesta == 'Contrato Firmado' %}
+                            {% set zapsign_link = proceso.documento_firmado or proceso.documento_firmar %}
+                            {% endif %}
+                            {% endif %}
+
+                            {% if zapsign_link %}
+                            <!-- Notificación Fija Zapsign -->
+                            <div class="mb-4 p-3 inner-block border rounded shadow-sm">
+                                <div class="d-flex align-items-center mb-2 border-bottom pb-2">
+                                    <div class="bg-cyan text-white p-1 rounded me-2 d-flex align-items-center justify-content-center"
+                                        style="width: 28px; height: 28px;">
+                                        <i class="ti ti-file-signature fs-3"></i>
+                                    </div>
+                                    <h3 class="m-0 text-dark fw-bold" style="font-size: 1.1rem;">Zapsign</h3>
+                                </div>
+                                <div class="mt-3">
+                                    <label class="form-label text-secondary fw-bold mb-1"
+                                        style="font-size: 0.85rem; text-transform: uppercase;">LINK DEL
+                                        CONTRATO:</label>
+                                    <div class="input-group">
+                                        <input type="text" class="form-control bg-light text-muted"
+                                            value="{{ zapsign_link }}" readonly>
+                                        <a href="{{ zapsign_link }}" target="_blank" class="btn btn-outline-secondary"
+                                            title="Abrir enlace">
+                                            <i class="ti ti-external-link me-1"></i> Abrir
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+
+                            <!-- BLOQUE 1: VINCULACIÓN DE TALENTO -->
+                            <div class="mb-4 p-3 rounded border inner-block">
+                                <h4 class="section-title"><i class="ti ti-briefcase me-1"></i> Vinculación de
+                                    Talento
+                                </h4>
+
+                                <!-- FILA 1: FECHAS Y ESTADO FIRMA -->
+                                <div class="row g-3 mb-4">
+                                    <div class="col-md-4">
+                                        <label class="form-label text-secondary">* Fecha de Ingreso</label>
+                                        <div class="input-icon">
+                                            <input type="text" name="fecha_ingreso" class="form-control datepicker"
+                                                id="fecha_ingreso" required
+                                                value="{{ proceso.fecha_ingreso.strftime('%Y-%m-%d') if proceso and proceso.fecha_ingreso else '' }}"
+                                                placeholder="dd/mm/aaaa" {% if proceso and proceso.estado_de_propuesta
+                                                in ['Contrato Enviado', 'Contrato Firmado' ]
+                                                %}style="pointer-events: none;" disabled{% endif %}>
+                                            <span class="input-icon-addon">
+                                                <i class="ti ti-calendar"></i>
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label text-secondary">Fecha Fin => (Contrato
+                                            Fijo)</label>
+                                        <div class="input-icon">
+                                            <input type="text" name="fecha_fin" class="form-control datepicker"
+                                                id="fecha_fin"
+                                                value="{{ proceso.fecha_fin.strftime('%Y-%m-%d') if proceso and proceso.fecha_fin else '' }}"
+                                                placeholder="dd/mm/aaaa" {% if proceso and proceso.estado_de_propuesta
+                                                in ['Contrato Enviado', 'Contrato Firmado' ]
+                                                %}style="pointer-events: none;" disabled{% endif %}>
+                                            <span class="input-icon-addon">
+                                                <i class="ti ti-calendar"></i>
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label text-secondary">Estado Firma</label>
+                                        <select name="estado_de_propuesta" class="form-select" {% if proceso and
+                                            proceso.estado_de_propuesta in ['Contrato Enviado', 'Contrato Firmado' ]
+                                            %}disabled {% endif %}>
+                                            <option value="">Seleccione</option>
+                                            <option value="Enviar Contrato" {% if proceso and
+                                                proceso.estado_de_propuesta=='Enviar Contrato' %}selected{% endif %}>
+                                                Enviar Contrato
+                                            </option>
+                                            <option value="Contrato Enviado" {% if proceso and
+                                                proceso.estado_de_propuesta=='Contrato Enviado' %}selected{% endif %}>
+                                                Contrato Enviado
+                                            </option>
+                                            <option value="Contrato Firmado" {% if proceso and
+                                                proceso.estado_de_propuesta=='Contrato Firmado' %}selected{% endif %}>
+                                                Contrato Firmado
+                                            </option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <!-- FILA 2: FECHA FIRMA -->
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <label class="form-label text-secondary">* Fecha Firma</label>
+                                        <div class="input-icon">
+                                            <input type="text" name="fecha_firma" class="form-control datepicker"
+                                                id="fecha_firma" required
+                                                value="{{ proceso.fecha_firma.strftime('%Y-%m-%d') if proceso and proceso.fecha_firma else '' }}"
+                                                placeholder="dd/mm/aaaa" {% if proceso and proceso.estado_de_propuesta
+                                                in ['Contrato Enviado', 'Contrato Firmado' ]
+                                                %}style="pointer-events: none;" disabled{% endif %}>
+                                            <span class="input-icon-addon">
+                                                <i class="ti ti-calendar"></i>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- BLOQUE 2: CIERRE ADMINISTRATIVO -->
+                            <div class="mb-4 p-3 rounded border inner-block">
+                                <h4 class="section-title"><i class="ti ti-clipboard-check me-1"></i> Cierre
+                                    Administrativo
+                                </h4>
+
+                                <div class="row g-3 mb-4">
+                                    <div class="col-md-4">
+                                        <label class="form-label text-secondary">EPS</label>
+                                        <select name="eps" class="form-select ts-select">
+                                            <option value="">Seleccione</option>
+                                            <option value="Aliansalud" {% if proceso and proceso.eps=='Aliansalud'
+                                                %}selected{% endif %}>Aliansalud</option>
+                                            <option value="Asmet Salud EPS" {% if proceso and
+                                                proceso.eps=='Asmet Salud EPS' %}selected{% endif %}>Asmet Salud EPS
+                                            </option>
+                                            <option value="Asociación Indígena del Cauca AIC" {% if proceso and
+                                                proceso.eps=='Asociación Indígena del Cauca AIC' %}selected{% endif %}>
+                                                Asociación Indígena del Cauca AIC</option>
+                                            <option value="Compensar" {% if proceso and proceso.eps=='Compensar'
+                                                %}selected{% endif %}>Compensar</option>
+                                            <option value="Coosalud" {% if proceso and proceso.eps=='Coosalud'
+                                                %}selected{% endif %}>Coosalud</option>
+                                            <option value="ComfaOriente" {% if proceso and proceso.eps=='ComfaOriente'
+                                                %}selected{% endif %}>ComfaOriente
+                                            </option>
+                                            <option value="Capital Salud" {% if proceso and proceso.eps=='Capital Salud'
+                                                %}selected{% endif %}>Capital Salud
+                                            </option>
+                                            <option value="Cajacopi" {% if proceso and proceso.eps=='Cajacopi'
+                                                %}selected{% endif %}>Cajacopi</option>
+                                            <option value="Emssanar" {% if proceso and proceso.eps=='Emssanar'
+                                                %}selected{% endif %}>Emssanar</option>
+                                            <option value="Famisanar" {% if proceso and proceso.eps=='Famisanar'
+                                                %}selected{% endif %}>Famisanar</option>
+                                            <option value="Nueva EPS" {% if proceso and proceso.eps=='Nueva EPS'
+                                                %}selected{% endif %}>Nueva EPS</option>
+                                            <option value="Mallamas" {% if proceso and proceso.eps=='Mallamas'
+                                                %}selected{% endif %}>Mallamas</option>
+                                            <option value="Mutualser" {% if proceso and proceso.eps=='Mutualser'
+                                                %}selected{% endif %}>Mutualser</option>
+                                            <option value="Savia Salud" {% if proceso and proceso.eps=='Savia Salud'
+                                                %}selected{% endif %}>Savia Salud</option>
+                                            <option value="Salud Total" {% if proceso and proceso.eps=='Salud Total'
+                                                %}selected{% endif %}>Salud Total</option>
+                                            <option value="Salud Mia EPS" {% if proceso and proceso.eps=='Salud Mia EPS'
+                                                %}selected{% endif %}>Salud Mia EPS
+                                            </option>
+                                            <option value="SURA" {% if proceso and proceso.eps=='SURA' %}selected{%
+                                                endif %}>SURA</option>
+                                            <option value="Sanitas" {% if proceso and proceso.eps=='Sanitas'
+                                                %}selected{% endif %}>Sanitas</option>
+                                            <option value="Capresoca EPS" {% if proceso and proceso.eps=='Capresoca EPS'
+                                                %}selected{% endif %}>Capresoca EPS
+                                            </option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label text-secondary">Fondo de pensiones</label>
+                                        <select name="fondo_pension" class="form-select">
+                                            <option value="">Seleccione</option>
+                                            <option value="Colfondos" {% if proceso and
+                                                proceso.fondo_pension=='Colfondos' %}selected{% endif %}>Colfondos
+                                            </option>
+                                            <option value="Colpensiones" {% if proceso and
+                                                proceso.fondo_pension=='Colpensiones' %}selected{% endif %}>
+                                                Colpensiones
+                                            </option>
+                                            <option value="Comcaja" {% if proceso and proceso.fondo_pension=='Comcaja'
+                                                %}selected{% endif %}>Comcaja
+                                            </option>
+                                            <option value="Porvenir" {% if proceso and proceso.fondo_pension=='Porvenir'
+                                                %}selected{% endif %}>Porvenir
+                                            </option>
+                                            <option value="Proteccion" {% if proceso and
+                                                proceso.fondo_pension=='Proteccion' %}selected{% endif %}>Proteccion
+                                            </option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label text-secondary">Caja de Compensación</label>
+                                        <select name="caja_compensacion_familiar" class="form-select ts-select">
+                                            <option value="">Seleccione</option>
+                                            <option value="Cafamaz" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Cafamaz' %}selected{% endif %}>
+                                                Cafamaz
+                                            </option>
+                                            <option value="Cajamag" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Cajamag' %}selected{% endif %}>
+                                                Cajamag
+                                            </option>
+                                            <option value="Cajasai" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Cajasai' %}selected{% endif %}>
+                                                Cajasai
+                                            </option>
+                                            <option value="Cofrem" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Cofrem' %}selected{% endif %}>
+                                                Cofrem
+                                            </option>
+                                            <option value="Colsubsidio" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Colsubsidio' %}selected{% endif %}>
+                                                Colsubsidio</option>
+                                            <option value="Comcaja" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Comcaja' %}selected{% endif %}>
+                                                Comcaja
+                                            </option>
+                                            <option value="Comfaboy" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Comfaboy' %}selected{% endif %}>
+                                                Comfaboy</option>
+                                            <option value="Comfaca" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Comfaca' %}selected{% endif %}>
+                                                Comfaca
+                                            </option>
+                                            <option value="Comfacasanare" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Comfacasanare' %}selected{% endif
+                                                %}>
+                                                Comfacasanare</option>
+                                            <option value="Comfacauca" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Comfacauca' %}selected{% endif %}>
+                                                Comfacauca</option>
+                                            <option value="Comfacesar" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Comfacesar' %}selected{% endif %}>
+                                                Comfacesar</option>
+                                            <option value="Comfachocó" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Comfachocó' %}selected{% endif %}>
+                                                Comfachocó</option>
+                                            <option value="Comfacor" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Comfacor' %}selected{% endif %}>
+                                                Comfacor</option>
+                                            <option value="Comfamiliar Antioquia" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Comfamiliar Antioquia' %}selected{%
+                                                endif %}>Comfamiliar Antioquia</option>
+                                            <option value="Comfamiliar Atlántico" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Comfamiliar Atlántico' %}selected{%
+                                                endif %}>Comfamiliar Atlántico</option>
+                                            <option value="Comfamiliar Bolivar" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Comfamiliar Bolivar' %}selected{%
+                                                endif %}>Comfamiliar Bolivar</option>
+                                            <option value="Comfamiliar Guajira" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Comfamiliar Guajira' %}selected{%
+                                                endif %}>Comfamiliar Guajira</option>
+                                            <option value="Comfamiliar Huila" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Comfamiliar Huila' %}selected{%
+                                                endif %}>Comfamiliar Huila</option>
+                                            <option value="Comfamiliar Nariño" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Comfamiliar Nariño' %}selected{%
+                                                endif %}>Comfamiliar Nariño</option>
+                                            <option value="Comfamiliar Risaralda" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Comfamiliar Risaralda' %}selected{%
+                                                endif %}>Comfamiliar Risaralda</option>
+                                            <option value="Comfandi" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Comfandi' %}selected{% endif %}>
+                                                Comfandi</option>
+                                            <option value="Comfasucre" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Comfasucre' %}selected{% endif %}>
+                                                Comfasucre</option>
+                                            <option value="Comfenalco Quindío" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Comfenalco Quindío' %}selected{%
+                                                endif %}>Comfenalco Quindío</option>
+                                            <option value="Comfenalco Santander" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Comfenalco Santander' %}selected{%
+                                                endif %}>Comfenalco Santander</option>
+                                            <option value="Comfenalco Tolima" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Comfenalco Tolima' %}selected{%
+                                                endif %}>Comfenalco Tolima</option>
+                                            <option value="Comfiar Arauca" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Comfiar Arauca' %}selected{% endif
+                                                %}>
+                                                Comfiar Arauca</option>
+                                            <option value="Confa" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Confa' %}selected{% endif %}>
+                                                Confa
+                                            </option>
+                                            <option value="Confamiliar Putumayo" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Confamiliar Putumayo' %}selected{%
+                                                endif %}>Confamiliar Putumayo</option>
+                                            <option value="Comfanorte" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Comfanorte' %}selected{% endif %}>
+                                                Comfanorte</option>
+                                            <option value="Comfenalco Antioquia" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Comfenalco Antioquia' %}selected{%
+                                                endif %}>Comfenalco Antioquia</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="row g-3 mb-4">
+                                    <div class="col-md-4">
+                                        <label class="form-check form-switch p-2 border-0 shadow-none mb-0 h-100"
+                                            style="background:transparent;">
+                                            <input class="form-check-input ms-0 me-2" type="checkbox"
+                                                name="cuenta_bancaria" {% if proceso and proceso.cuenta_bancaria
+                                                %}checked{% endif %}>
+                                            <span class="form-check-label fw-medium text-dark">Cuenta
+                                                Bancaria</span>
+                                        </label>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-check form-switch p-2 border-0 shadow-none mb-0 h-100"
+                                            style="background:transparent;">
+                                            <input class="form-check-input ms-0 me-2" type="checkbox" name="carnet" {%
+                                                if proceso and proceso.carnet %}checked{% endif %}>
+                                            <span class="form-check-label fw-medium text-dark">Carnet</span>
+                                        </label>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-check form-switch p-2 border-0 shadow-none mb-0 h-100"
+                                            style="background:transparent;">
+                                            <input class="form-check-input ms-0 me-2" type="checkbox"
+                                                name="documentos_completos_contratacion" {% if proceso and
+                                                proceso.documentos_completos_contratacion %}checked{% endif %}>
+                                            <span class="form-check-label fw-medium text-dark">Documentos
+                                                Carpeta</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <!-- BLOQUE 3: OBSERVACIONES -->
+                            <div class="mb-4 p-3 rounded border inner-block">
+                                <h4 class="section-title"><i class="ti ti-message me-1"></i> Observación de
+                                    Vinculación
+                                </h4>
+                                <input type="text" name="observacion_contratacion" class="form-control"
+                                    id="observacion_contratacion"
+                                    value="{{ proceso.observacion_contratacion if proceso else '' }}"
+                                    placeholder="Ingrese observaciones del proceso de vinculación...">
+                            </div>
+
+                            <!-- BLOQUE 4: DECISIÓN Y GUARDAR -->
+                            <div class="p-3 bg-azure-lt rounded-3 border border-azure shadow-sm">
+                                <div class="row align-items-center">
+                                    <div class="col-md-6 mb-3 mb-md-0">
+                                        <h4 class="mb-1 text-azure"><i class="ti ti-circle-check me-2"></i>Decisión
+                                            Final
+                                            de Contratación</h4>
+                                        <p class="text-muted mb-0" style="font-size: 0.85rem;">Confirmar la
+                                            vinculación
+                                            exitosa del talento.</p>
+                                    </div>
+                                    <div class="col-md-6 d-flex justify-content-end align-items-center">
+                                        <div class="me-3 flex-grow-1" style="max-width: 250px;">
+                                            <label class="form-label text-azure fw-bold mb-1">¿Candidato firma
+                                                contrato?</label>
+                                            {% set force_si_or_blocked = proceso and (proceso.estado_de_propuesta ==
+                                            'Contrato Firmado' or proceso.contratado == 'Si') %}
+                                            <select name="contratado" class="form-select border-azure border-2" {% if
+                                                force_si_or_blocked %}disabled{% endif %}>
+                                                <option value="">Seleccione</option>
+                                                <option value="No" {% if proceso and proceso.contratado=='No' and not
+                                                    force_si_or_blocked %}selected{% endif %}>No</option>
+                                                <option value="Si" {% if (proceso and proceso.contratado=='Si' ) or
+                                                    force_si_or_blocked %}selected{% endif %}>Si</option>
+                                            </select>
+                                        </div>
+                                        <div
+                                            class="card-footer card-footer-seamless px-0 mt-4 d-flex justify-content-end">
+                                            <button type="submit" class="btn btn-primary shadow-sm">
+                                                <i class="ti ti-check me-2"></i> Guardar
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane" id="tabs-contratacion">
+                        <div class="section-container animate__animated animate__fadeIn">
+
+                            {% set zapsign_link = none %}
+                            {% if proceso %}
+                            {% if proceso.estado_de_propuesta == 'Contrato Enviado' and proceso.documento_firmar %}
+                            {% set zapsign_link = proceso.documento_firmar %}
+                            {% elif proceso.estado_de_propuesta == 'Contrato Firmado' %}
+                            {% set zapsign_link = proceso.documento_firmado or proceso.documento_firmar %}
+                            {% endif %}
+                            {% endif %}
+
+                            {% if zapsign_link %}
+                            <!-- Notificación Fija Zapsign -->
+                            <div class="mb-4 p-3 inner-block border rounded shadow-sm">
+                                <div class="d-flex align-items-center mb-2 border-bottom pb-2">
+                                    <div class="bg-cyan text-white p-1 rounded me-2 d-flex align-items-center justify-content-center"
+                                        style="width: 28px; height: 28px;">
+                                        <i class="ti ti-file-signature fs-3"></i>
+                                    </div>
+                                    <h3 class="m-0 text-dark fw-bold" style="font-size: 1.1rem;">Zapsign</h3>
+                                </div>
+                                <div class="mt-3">
+                                    <label class="form-label text-secondary fw-bold mb-1"
+                                        style="font-size: 0.85rem; text-transform: uppercase;">LINK DEL
+                                        CONTRATO:</label>
+                                    <div class="input-group">
+                                        <input type="text" class="form-control bg-light text-muted"
+                                            value="{{ zapsign_link }}" readonly>
+                                        <a href="{{ zapsign_link }}" target="_blank" class="btn btn-outline-secondary"
+                                            title="Abrir enlace">
+                                            <i class="ti ti-external-link me-1"></i> Abrir
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+
+                            <!-- BLOQUE 1: VINCULACIÓN DE TALENTO -->
+                            <div class="mb-4 p-3 rounded border inner-block">
+                                <h4 class="section-title"><i class="ti ti-briefcase me-1"></i> Vinculación de
+                                    Talento
+                                </h4>
+
+                                <!-- FILA 1: FECHAS Y ESTADO FIRMA -->
+                                <div class="row g-3 mb-4">
+                                    <div class="col-md-4">
+                                        <label class="form-label text-secondary">* Fecha de Ingreso</label>
+                                        <div class="input-icon">
+                                            <input type="text" name="fecha_ingreso" class="form-control datepicker"
+                                                id="fecha_ingreso" required
+                                                value="{{ proceso.fecha_ingreso.strftime('%Y-%m-%d') if proceso and proceso.fecha_ingreso else '' }}"
+                                                placeholder="dd/mm/aaaa" {% if proceso and proceso.estado_de_propuesta
+                                                in ['Contrato Enviado', 'Contrato Firmado' ]
+                                                %}style="pointer-events: none;" disabled{% endif %}>
+                                            <span class="input-icon-addon">
+                                                <i class="ti ti-calendar"></i>
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label text-secondary">Fecha Fin => (Contrato
+                                            Fijo)</label>
+                                        <div class="input-icon">
+                                            <input type="text" name="fecha_fin" class="form-control datepicker"
+                                                id="fecha_fin"
+                                                value="{{ proceso.fecha_fin.strftime('%Y-%m-%d') if proceso and proceso.fecha_fin else '' }}"
+                                                placeholder="dd/mm/aaaa" {% if proceso and proceso.estado_de_propuesta
+                                                in ['Contrato Enviado', 'Contrato Firmado' ]
+                                                %}style="pointer-events: none;" disabled{% endif %}>
+                                            <span class="input-icon-addon">
+                                                <i class="ti ti-calendar"></i>
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label text-secondary">Estado Firma</label>
+                                        <select name="estado_de_propuesta" class="form-select" {% if proceso and
+                                            proceso.estado_de_propuesta in ['Contrato Enviado', 'Contrato Firmado' ]
+                                            %}disabled {% endif %}>
+                                            <option value="">Seleccione</option>
+                                            <option value="Enviar Contrato" {% if proceso and
+                                                proceso.estado_de_propuesta=='Enviar Contrato' %}selected{% endif %}>
+                                                Enviar Contrato
+                                            </option>
+                                            <option value="Contrato Enviado" {% if proceso and
+                                                proceso.estado_de_propuesta=='Contrato Enviado' %}selected{% endif %}>
+                                                Contrato Enviado
+                                            </option>
+                                            <option value="Contrato Firmado" {% if proceso and
+                                                proceso.estado_de_propuesta=='Contrato Firmado' %}selected{% endif %}>
+                                                Contrato Firmado
+                                            </option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <!-- FILA 2: FECHA FIRMA -->
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <label class="form-label text-secondary">* Fecha Firma</label>
+                                        <div class="input-icon">
+                                            <input type="text" name="fecha_firma" class="form-control datepicker"
+                                                id="fecha_firma" required
+                                                value="{{ proceso.fecha_firma.strftime('%Y-%m-%d') if proceso and proceso.fecha_firma else '' }}"
+                                                placeholder="dd/mm/aaaa" {% if proceso and proceso.estado_de_propuesta
+                                                in ['Contrato Enviado', 'Contrato Firmado' ]
+                                                %}style="pointer-events: none;" disabled{% endif %}>
+                                            <span class="input-icon-addon">
+                                                <i class="ti ti-calendar"></i>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- BLOQUE 2: CIERRE ADMINISTRATIVO -->
+                            <div class="mb-4 p-3 rounded border inner-block">
+                                <h4 class="section-title"><i class="ti ti-clipboard-check me-1"></i> Cierre
+                                    Administrativo
+                                </h4>
+
+                                <div class="row g-3 mb-4">
+                                    <div class="col-md-4">
+                                        <label class="form-label text-secondary">EPS</label>
+                                        <select name="eps" class="form-select ts-select">
+                                            <option value="">Seleccione</option>
+                                            <option value="Aliansalud" {% if proceso and proceso.eps=='Aliansalud'
+                                                %}selected{% endif %}>Aliansalud</option>
+                                            <option value="Asmet Salud EPS" {% if proceso and
+                                                proceso.eps=='Asmet Salud EPS' %}selected{% endif %}>Asmet Salud EPS
+                                            </option>
+                                            <option value="Asociación Indígena del Cauca AIC" {% if proceso and
+                                                proceso.eps=='Asociación Indígena del Cauca AIC' %}selected{% endif %}>
+                                                Asociación Indígena del Cauca AIC</option>
+                                            <option value="Compensar" {% if proceso and proceso.eps=='Compensar'
+                                                %}selected{% endif %}>Compensar</option>
+                                            <option value="Coosalud" {% if proceso and proceso.eps=='Coosalud'
+                                                %}selected{% endif %}>Coosalud</option>
+                                            <option value="ComfaOriente" {% if proceso and proceso.eps=='ComfaOriente'
+                                                %}selected{% endif %}>ComfaOriente
+                                            </option>
+                                            <option value="Capital Salud" {% if proceso and proceso.eps=='Capital Salud'
+                                                %}selected{% endif %}>Capital Salud
+                                            </option>
+                                            <option value="Cajacopi" {% if proceso and proceso.eps=='Cajacopi'
+                                                %}selected{% endif %}>Cajacopi</option>
+                                            <option value="Emssanar" {% if proceso and proceso.eps=='Emssanar'
+                                                %}selected{% endif %}>Emssanar</option>
+                                            <option value="Famisanar" {% if proceso and proceso.eps=='Famisanar'
+                                                %}selected{% endif %}>Famisanar</option>
+                                            <option value="Nueva EPS" {% if proceso and proceso.eps=='Nueva EPS'
+                                                %}selected{% endif %}>Nueva EPS</option>
+                                            <option value="Mallamas" {% if proceso and proceso.eps=='Mallamas'
+                                                %}selected{% endif %}>Mallamas</option>
+                                            <option value="Mutualser" {% if proceso and proceso.eps=='Mutualser'
+                                                %}selected{% endif %}>Mutualser</option>
+                                            <option value="Savia Salud" {% if proceso and proceso.eps=='Savia Salud'
+                                                %}selected{% endif %}>Savia Salud</option>
+                                            <option value="Salud Total" {% if proceso and proceso.eps=='Salud Total'
+                                                %}selected{% endif %}>Salud Total</option>
+                                            <option value="Salud Mia EPS" {% if proceso and proceso.eps=='Salud Mia EPS'
+                                                %}selected{% endif %}>Salud Mia EPS
+                                            </option>
+                                            <option value="SURA" {% if proceso and proceso.eps=='SURA' %}selected{%
+                                                endif %}>SURA</option>
+                                            <option value="Sanitas" {% if proceso and proceso.eps=='Sanitas'
+                                                %}selected{% endif %}>Sanitas</option>
+                                            <option value="Capresoca EPS" {% if proceso and proceso.eps=='Capresoca EPS'
+                                                %}selected{% endif %}>Capresoca EPS
+                                            </option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label text-secondary">Fondo de pensiones</label>
+                                        <select name="fondo_pension" class="form-select">
+                                            <option value="">Seleccione</option>
+                                            <option value="Colfondos" {% if proceso and
+                                                proceso.fondo_pension=='Colfondos' %}selected{% endif %}>Colfondos
+                                            </option>
+                                            <option value="Colpensiones" {% if proceso and
+                                                proceso.fondo_pension=='Colpensiones' %}selected{% endif %}>
+                                                Colpensiones
+                                            </option>
+                                            <option value="Comcaja" {% if proceso and proceso.fondo_pension=='Comcaja'
+                                                %}selected{% endif %}>Comcaja
+                                            </option>
+                                            <option value="Porvenir" {% if proceso and proceso.fondo_pension=='Porvenir'
+                                                %}selected{% endif %}>Porvenir
+                                            </option>
+                                            <option value="Proteccion" {% if proceso and
+                                                proceso.fondo_pension=='Proteccion' %}selected{% endif %}>Proteccion
+                                            </option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label text-secondary">Caja de Compensación</label>
+                                        <select name="caja_compensacion_familiar" class="form-select ts-select">
+                                            <option value="">Seleccione</option>
+                                            <option value="Cafamaz" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Cafamaz' %}selected{% endif %}>
+                                                Cafamaz
+                                            </option>
+                                            <option value="Cajamag" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Cajamag' %}selected{% endif %}>
+                                                Cajamag
+                                            </option>
+                                            <option value="Cajasai" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Cajasai' %}selected{% endif %}>
+                                                Cajasai
+                                            </option>
+                                            <option value="Cofrem" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Cofrem' %}selected{% endif %}>
+                                                Cofrem
+                                            </option>
+                                            <option value="Colsubsidio" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Colsubsidio' %}selected{% endif %}>
+                                                Colsubsidio</option>
+                                            <option value="Comcaja" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Comcaja' %}selected{% endif %}>
+                                                Comcaja
+                                            </option>
+                                            <option value="Comfaboy" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Comfaboy' %}selected{% endif %}>
+                                                Comfaboy</option>
+                                            <option value="Comfaca" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Comfaca' %}selected{% endif %}>
+                                                Comfaca
+                                            </option>
+                                            <option value="Comfacasanare" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Comfacasanare' %}selected{% endif
+                                                %}>
+                                                Comfacasanare</option>
+                                            <option value="Comfacauca" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Comfacauca' %}selected{% endif %}>
+                                                Comfacauca</option>
+                                            <option value="Comfacesar" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Comfacesar' %}selected{% endif %}>
+                                                Comfacesar</option>
+                                            <option value="Comfachocó" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Comfachocó' %}selected{% endif %}>
+                                                Comfachocó</option>
+                                            <option value="Comfacor" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Comfacor' %}selected{% endif %}>
+                                                Comfacor</option>
+                                            <option value="Comfamiliar Antioquia" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Comfamiliar Antioquia' %}selected{%
+                                                endif %}>Comfamiliar Antioquia</option>
+                                            <option value="Comfamiliar Atlántico" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Comfamiliar Atlántico' %}selected{%
+                                                endif %}>Comfamiliar Atlántico</option>
+                                            <option value="Comfamiliar Bolivar" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Comfamiliar Bolivar' %}selected{%
+                                                endif %}>Comfamiliar Bolivar</option>
+                                            <option value="Comfamiliar Guajira" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Comfamiliar Guajira' %}selected{%
+                                                endif %}>Comfamiliar Guajira</option>
+                                            <option value="Comfamiliar Huila" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Comfamiliar Huila' %}selected{%
+                                                endif %}>Comfamiliar Huila</option>
+                                            <option value="Comfamiliar Nariño" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Comfamiliar Nariño' %}selected{%
+                                                endif %}>Comfamiliar Nariño</option>
+                                            <option value="Comfamiliar Risaralda" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Comfamiliar Risaralda' %}selected{%
+                                                endif %}>Comfamiliar Risaralda</option>
+                                            <option value="Comfandi" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Comfandi' %}selected{% endif %}>
+                                                Comfandi</option>
+                                            <option value="Comfasucre" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Comfasucre' %}selected{% endif %}>
+                                                Comfasucre</option>
+                                            <option value="Comfenalco Quindío" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Comfenalco Quindío' %}selected{%
+                                                endif %}>Comfenalco Quindío</option>
+                                            <option value="Comfenalco Santander" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Comfenalco Santander' %}selected{%
+                                                endif %}>Comfenalco Santander</option>
+                                            <option value="Comfenalco Tolima" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Comfenalco Tolima' %}selected{%
+                                                endif %}>Comfenalco Tolima</option>
+                                            <option value="Comfiar Arauca" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Comfiar Arauca' %}selected{% endif
+                                                %}>
+                                                Comfiar Arauca</option>
+                                            <option value="Confa" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Confa' %}selected{% endif %}>
+                                                Confa
+                                            </option>
+                                            <option value="Confamiliar Putumayo" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Confamiliar Putumayo' %}selected{%
+                                                endif %}>Confamiliar Putumayo</option>
+                                            <option value="Comfanorte" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Comfanorte' %}selected{% endif %}>
+                                                Comfanorte</option>
+                                            <option value="Comfenalco Antioquia" {% if proceso and
+                                                proceso.caja_compensacion_familiar=='Comfenalco Antioquia' %}selected{%
+                                                endif %}>Comfenalco Antioquia</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="row g-3 mb-4">
+                                    <div class="col-md-4">
+                                        <label class="form-check form-switch p-2 border-0 shadow-none mb-0 h-100"
+                                            style="background:transparent;">
+                                            <input class="form-check-input ms-0 me-2" type="checkbox"
+                                                name="cuenta_bancaria" {% if proceso and proceso.cuenta_bancaria
+                                                %}checked{% endif %}>
+                                            <span class="form-check-label fw-medium text-dark">Cuenta
+                                                Bancaria</span>
+                                        </label>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-check form-switch p-2 border-0 shadow-none mb-0 h-100"
+                                            style="background:transparent;">
+                                            <input class="form-check-input ms-0 me-2" type="checkbox" name="carnet" {%
+                                                if proceso and proceso.carnet %}checked{% endif %}>
+                                            <span class="form-check-label fw-medium text-dark">Carnet</span>
+                                        </label>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-check form-switch p-2 border-0 shadow-none mb-0 h-100"
+                                            style="background:transparent;">
+                                            <input class="form-check-input ms-0 me-2" type="checkbox"
+                                                name="documentos_completos_contratacion" {% if proceso and
+                                                proceso.documentos_completos_contratacion %}checked{% endif %}>
+                                            <span class="form-check-label fw-medium text-dark">Documentos
+                                                Carpeta</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <!-- BLOQUE 3: OBSERVACIONES -->
+                            <div class="mb-4 p-3 rounded border inner-block">
+                                <h4 class="section-title"><i class="ti ti-message me-1"></i> Observación de
+                                    Vinculación
+                                </h4>
+                                <input type="text" name="observacion_contratacion" class="form-control"
+                                    id="observacion_contratacion"
+                                    value="{{ proceso.observacion_contratacion if proceso else '' }}"
+                                    placeholder="Ingrese observaciones del proceso de vinculación...">
+                            </div>
+
+                            <!-- BLOQUE 4: DECISIÓN Y GUARDAR -->
+                            <div class="p-3 bg-azure-lt rounded-3 border border-azure shadow-sm">
+                                <div class="row align-items-center">
+                                    <div class="col-md-6 mb-3 mb-md-0">
+                                        <h4 class="mb-1 text-azure"><i class="ti ti-circle-check me-2"></i>Decisión
+                                            Final
+                                            de Contratación</h4>
+                                        <p class="text-muted mb-0" style="font-size: 0.85rem;">Confirmar la
+                                            vinculación
+                                            exitosa del talento.</p>
+                                    </div>
+                                    <div class="col-md-6 d-flex justify-content-end align-items-center">
+                                        <div class="me-3 flex-grow-1" style="max-width: 250px;">
+                                            <label class="form-label text-azure fw-bold mb-1">¿Candidato firma
+                                                contrato?</label>
+                                            {% set force_si_or_blocked = proceso and (proceso.estado_de_propuesta ==
+                                            'Contrato Firmado' or proceso.contratado == 'Si') %}
+                                            <select name="contratado" class="form-select border-azure border-2" {% if
+                                                force_si_or_blocked %}disabled{% endif %}>
+                                                <option value="">Seleccione</option>
+                                                <option value="No" {% if proceso and proceso.contratado=='No' and not
+                                                    force_si_or_blocked %}selected{% endif %}>No</option>
+                                                <option value="Si" {% if (proceso and proceso.contratado=='Si' ) or
+                                                    force_si_or_blocked %}selected{% endif %}>Si</option>
+                                            </select>
+                                        </div>
+                                        <div class="mt-4">
+                                            <button type="submit" class="btn btn-primary shadow-sm">
+                                                <i class="ti ti-device-floppy me-2"></i> Guardar
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <input type="hidden" name="active_tab" id="active_tab" value="tabs-general">
+        </form>
+    </div>
+</div>
+
+<!-- Modal Confirmación Selección -->
+<div class="modal modal-blur fade" id="modal-confirm-seleccion" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-sm" role="document">
+        <div class="modal-content">
+            <div class="modal-body text-center py-4">
+                <i class="ti ti-alert-triangle text-warning mb-3" style="font-size: 3rem;"></i>
+                <div class="modal-title fw-bold">¿Estás seguro?</div>
+                <div class="text-secondary">¿Estás seguro de que quieres avanzar el candidato a la fase de Selección?
+                    <br><strong>Esta acción no se puede deshacer.</strong>
+                </div>
+            </div>
+            <div class="modal-footer text-center">
+                <div class="w-100">
+                    <div class="row">
+                        <div class="col">
+                            <button type="button" class="btn btn-white w-100" data-bs-dismiss="modal">
+                                Cancelar
+                            </button>
+                        </div>
+                        <div class="col">
+                            <button type="button" class="btn btn-primary w-100" id="btn-confirm-seleccion">
+                                Aceptar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Modal de Confirmación para Contratación -->
+<div class="modal modal-blur fade" id="modal-confirm-contratacion" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+        <div class="modal-content animate__animated animate__bounceIn">
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            <div class="modal-status bg-warning"></div>
+            <div class="modal-body text-center py-4">
+                <i class="ti ti-alert-triangle text-warning mb-3" style="font-size: 3rem;"></i>
+                <div class="modal-title fw-bold">¿Estás seguro?</div>
+                <div class="text-secondary">¿Estás seguro de que quieres avanzar el candidato a la fase de Contratación?
+                    <br><strong>Esta acción no se puede deshacer.</strong>
+                </div>
+            </div>
+            <div class="modal-footer text-center">
+                <div class="w-100">
+                    <div class="row">
+                        <div class="col">
+                            <button type="button" class="btn btn-white w-100" data-bs-dismiss="modal">
+                                Cancelar
+                            </button>
+                        </div>
+                        <div class="col">
+                            <button type="button" class="btn btn-primary w-100" id="btn-confirm-contratacion">
+                                Aceptar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/inputmask/dist/inputmask.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/js/tom-select.complete.min.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // Inicializar TomSelect
+        document.querySelectorAll('.ts-select').forEach(el => {
+            new TomSelect(el, {
+                plugins: ['dropdown_input'],
+                copyClassesToDropdown: false,
+                dropdownClass: 'dropdown-menu ts-dropdown',
+                optionClass: 'dropdown-item',
+                maxOptions: 1000
+            });
+        });
+
+        // TomSelect para dos líneas (Candidatos y Vacantes)
+        document.querySelectorAll('.ts-select-two-lines').forEach(el => {
+            new TomSelect(el, {
+                plugins: ['dropdown_input'],
+                copyClassesToDropdown: false,
+                wrapperClass: 'ts-wrapper two-lines-wrapper',
+                dropdownClass: 'dropdown-menu ts-dropdown two-lines-dropdown',
+                optionClass: 'dropdown-item',
+                searchField: ['text', 'subtext'],
+                maxOptions: 1000,
+                render: {
+                    option: function (data, escape) {
+                        let textMain = data.text;
+                        let subText = data.subtext || '';
+
+                        // Si es una vacante y tiene el formato "Perfil / Sede"
+                        if (data.text.includes(' / ')) {
+                            const parts = data.text.split(' / ');
+                            textMain = parts.slice(0, -1).join(' / ');
+                            subText = 'Sede: ' + parts[parts.length - 1];
+                        }
+
+                        return '<div class="d-flex flex-column py-1 text-start align-items-start w-100">' +
+                            '<span class="fw-bold text-dark lh-sm text-start">' + escape(textMain) + '</span>' +
+                            (subText ? '<span class="text-muted lh-sm mt-1 text-start" style="font-size: 0.8rem;">' + escape(subText) + '</span>' : '') +
+                            '</div>';
+                    },
+                    item: function (data, escape) {
+                        let textMain = data.text;
+                        let subText = data.subtext || '';
+
+                        if (data.text.includes(' / ')) {
+                            const parts = data.text.split(' / ');
+                            textMain = parts.slice(0, -1).join(' / ');
+                            subText = 'Sede: ' + parts[parts.length - 1];
+                        }
+
+                        return '<div class="d-flex flex-column text-start align-items-start w-100 py-1 pe-3" style="min-height: 40px; justify-content: center;">' +
+                            '<span class="fw-bold text-dark lh-sm text-start" style="font-size: 0.9rem;">' + escape(textMain) + '</span>' +
+                            (subText ? '<span class="text-muted lh-sm mt-1 text-start" style="font-size: 0.75rem;">' + escape(subText) + '</span>' : '') +
+                            '</div>';
+                    }
+                }
+            });
+        });
+
+        document.querySelectorAll('.ts-select-no-search').forEach(el => {
+            new TomSelect(el, {
+                controlInput: null,
+                copyClassesToDropdown: false,
+                dropdownClass: 'dropdown-menu ts-dropdown',
+                optionClass: 'dropdown-item',
+            });
+        });
+
+        // Inicializar Flatpickr Premium (Ultra-Modern Style)
+        flatpickr(".datepicker", {
+            locale: "es",
+            dateFormat: "Y-m-d",
+            altInput: true,
+            altFormat: "d/m/Y",
+            allowInput: true,
+            monthSelectorType: "static",
+            yearSelectorType: "static",
+            prevArrow: '<i class="ti ti-chevron-left"></i>',
+            nextArrow: '<i class="ti ti-chevron-right"></i>',
+            static: false,
+            onReady: function (selectedDates, dateStr, instance) {
+                const container = instance.calendarContainer;
+
+                // Configurar Máscara dd/mm/aaaa
+                if (instance.altInput) {
+                    instance.altInput.placeholder = "dd/mm/aaaa";
+                    Inputmask({
+                        alias: "datetime",
+                        inputFormat: "dd/mm/yyyy",
+                        placeholder: "dd/mm/aaaa",
+                        determineblur: true,
+                        showMaskOnHover: false,
+                        showMaskOnFocus: true
+                    }).mask(instance.altInput);
+                }
+
+                // Inyectar Estructura de Grillas (Mes y Año)
+                const gridHtml = `
+                    <div class="grid-overlay month-grid">
+                        <div class="grid-header">
+                            <i class="ti ti-chevron-left grid-nav prev-year"></i>
+                            <span class="grid-title"></span>
+                            <i class="ti ti-chevron-right grid-nav next-year"></i>
+                        </div>
+                        <div class="grid-body"></div>
+                    </div>
+                    <div class="grid-overlay year-grid">
+                        <div class="grid-header">
+                            <i class="ti ti-chevron-left grid-nav prev-decade"></i>
+                            <span class="grid-title"></span>
+                            <i class="ti ti-chevron-right grid-nav next-decade"></i>
+                        </div>
+                        <div class="grid-body"></div>
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', gridHtml);
+
+                const monthOverlay = container.querySelector('.month-grid');
+                const yearOverlay = container.querySelector('.year-grid');
+                const monthSpan = container.querySelector('.flatpickr-month');
+                const yearSpan = container.querySelector('.cur-year');
+
+                // LÓGICA DE MESES
+                const monthNamesShort = ["ene.", "feb.", "mar.", "abr.", "may.", "jun.", "jul.", "ago.", "sept.", "oct.", "nov.", "dic."];
+
+                function renderMonthGrid() {
+                    const body = monthOverlay.querySelector('.grid-body');
+                    const title = monthOverlay.querySelector('.grid-title');
+                    body.innerHTML = '';
+                    title.textContent = instance.currentYear; // Mostrar el año actual en la cabecera del mes
+
+                    monthNamesShort.forEach((name, i) => {
+                        const div = document.createElement('div');
+                        div.className = `grid-item ${i === instance.currentMonth ? 'active' : ''}`;
+                        div.textContent = name;
+                        div.onclick = (e) => {
+                            e.stopPropagation();
+                            instance.changeMonth(i);
+                            monthOverlay.style.display = 'none';
+                        };
+                        body.appendChild(div);
+                    });
+                }
+
+                monthSpan.style.cursor = 'pointer';
+                monthSpan.onclick = (e) => {
+                    e.stopPropagation();
+                    renderMonthGrid();
+                    monthOverlay.style.display = 'flex';
+                    yearOverlay.style.display = 'none';
+                };
+
+                // Navegación de año dentro de la grilla de meses
+                monthOverlay.querySelector('.prev-year').onclick = (e) => {
+                    e.stopPropagation();
+                    instance.changeYear(instance.currentYear - 1);
+                    renderMonthGrid();
+                };
+
+                monthOverlay.querySelector('.next-year').onclick = (e) => {
+                    e.stopPropagation();
+                    instance.changeYear(instance.currentYear + 1);
+                    renderMonthGrid();
+                };
+
+                // LÓGICA DE AÑOS
+                let currentDecadeStart = 0;
+                function renderYearGrid(startYear) {
+                    currentDecadeStart = startYear;
+                    const body = yearOverlay.querySelector('.grid-body');
+                    const title = yearOverlay.querySelector('.grid-title');
+                    body.innerHTML = '';
+                    title.textContent = `${startYear} - ${startYear + 11}`;
+                    for (let i = 0; i < 12; i++) {
+                        const year = startYear + i;
+                        const div = document.createElement('div');
+                        div.className = `grid-item ${year === instance.currentYear ? 'active' : ''}`;
+                        div.textContent = year;
+                        div.onclick = (e) => {
+                            e.stopPropagation();
+                            instance.changeYear(year);
+                            yearOverlay.style.display = 'none';
+                        };
+                        body.appendChild(div);
+                    }
+                }
+
+                yearSpan.style.cursor = 'pointer';
+                yearSpan.onclick = (e) => {
+                    e.stopPropagation();
+                    const startYear = Math.floor(instance.currentYear / 10) * 10;
+                    renderYearGrid(startYear);
+                    yearOverlay.style.display = 'flex';
+                    monthOverlay.style.display = 'none';
+                };
+
+                yearOverlay.querySelector('.prev-decade').onclick = (e) => {
+                    e.stopPropagation();
+                    renderYearGrid(currentDecadeStart - 12);
+                };
+                yearOverlay.querySelector('.next-decade').onclick = (e) => {
+                    e.stopPropagation();
+                    renderYearGrid(currentDecadeStart + 12);
+                };
+
+                // Cerrar overlays al hacer click fuera
+                container.addEventListener('click', (e) => {
+                    if (!monthOverlay.contains(e.target) && !monthSpan.contains(e.target)) {
+                        monthOverlay.style.display = 'none';
+                    }
+                    if (!yearOverlay.contains(e.target) && !yearSpan.contains(e.target)) {
+                        yearOverlay.style.display = 'none';
+                    }
+                });
+
+                container.classList.add("animate__animated", "animate__fadeIn", "animate__faster");
+            },
+            onClose: function (selectedDates, dateStr, instance) {
+                if (instance.altInput.value && !selectedDates.length) {
+                    const parts = instance.altInput.value.split('/');
+                    if (parts.length === 3) {
+                        const d = parseInt(parts[0], 10);
+                        const m = parseInt(parts[1], 10) - 1;
+                        const y = parseInt(parts[2], 10);
+                        if (y > 1000) {
+                            const date = new Date(y, m, d);
+                            if (date.getFullYear() === y && date.getMonth() === m && date.getDate() === d) {
+                                instance.setDate(date);
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Formulario principal
+        const form = document.getElementById('proceso-form');
+
+        // Elementos de visibilidad condicional
+        const estadoAtraccionSelect = document.getElementById('estado_atraccion_select');
+        const estadoSeleccionSelect = document.getElementById('estado_seleccion');
+        const navItemSeleccion = document.getElementById('nav-item-seleccion');
+        const navItemContratacion = document.getElementById('nav-item-contratacion');
+
+        // Bloquear campos de Atracción si ya está en "Aplica"
+        if (estadoAtraccionSelect && estadoAtraccionSelect.value === 'Aplica') {
+            lockAtraccionTab();
+        }
+
+        // Bloquear campos de Selección si ya está en "Aplica"
+        if (estadoSeleccionSelect && estadoSeleccionSelect.value === 'Aplica') {
+            lockSeleccionTab();
+        }
+
+        function lockAtraccionTab() {
+            const tabAtraccion = document.getElementById('tabs-atraccion');
+            if (tabAtraccion) {
+                const requiredFields = tabAtraccion.querySelectorAll('[required], #estado_atraccion_select');
+                requiredFields.forEach(field => {
+                    field.disabled = true;
+                    field.removeAttribute('required');
+                    if (field.tomselect) {
+                        field.tomselect.disable();
+                    }
+                    if (field.classList.contains('form-control') || field.classList.contains('form-select')) {
+                        field.classList.add('bg-light');
+                        field.classList.remove('border-azure', 'border-2');
+                    }
+                });
+            }
+        }
+
+        function lockSeleccionTab() {
+            const tabSeleccion = document.getElementById('tabs-seleccion');
+            if (tabSeleccion) {
+                const requiredFields = tabSeleccion.querySelectorAll('[required], #estado_seleccion');
+                requiredFields.forEach(field => {
+                    field.disabled = true;
+                    field.removeAttribute('required');
+                    if (field.tomselect) {
+                        field.tomselect.disable();
+                    }
+                    if (field.classList.contains('form-control') || field.classList.contains('form-select')) {
+                        field.classList.add('bg-light');
+                        field.classList.remove('border-azure', 'border-2');
+                    }
+                });
+            }
+        }
+
+        // Confirmación al seleccionar "Aplica" en Atracción
+        if (estadoAtraccionSelect) {
+            let lastValidValue = estadoAtraccionSelect.value;
+
+            estadoAtraccionSelect.addEventListener('change', function () {
+                if (this.value === 'Aplica') {
+                    // VALIDACIÓN: Verificar campos obligatorios de la pestaña actual
+                    const tabAtraccion = document.getElementById('tabs-atraccion');
+                    const requiredFields = tabAtraccion.querySelectorAll('[required]');
+                    let isTabValid = true;
+
+                    requiredFields.forEach(field => {
+                        if (!field.checkValidity()) {
+                            isTabValid = false;
+                            field.reportValidity();
+                        }
+                    });
+
+                    if (!isTabValid) {
+                        this.value = lastValidValue; // Revertir
+                        return;
+                    }
+
+                    const confirmModal = new bootstrap.Modal(document.getElementById('modal-confirm-seleccion'));
+                    confirmModal.show();
+
+                    document.getElementById('btn-confirm-seleccion').onclick = function () {
+                        document.getElementById('active_tab').value = 'tabs-seleccion';
+                        confirmModal.hide();
+
+                        // Habilitar TODOS los campos deshabilitados para no perder datos
+                        form.querySelectorAll('[disabled]').forEach(field => {
+                            field.disabled = false;
+                        });
+
+                        form.submit();
+                    };
+
+                    document.getElementById('modal-confirm-seleccion').addEventListener('hidden.bs.modal', function () {
+                        if (estadoAtraccionSelect.value === 'Aplica' && !estadoAtraccionSelect.disabled) {
+                            estadoAtraccionSelect.value = lastValidValue;
+                            updateTabsVisibility();
+                        }
+                    }, { once: true });
+                } else {
+                    lastValidValue = this.value;
+                    updateTabsVisibility();
+                }
+            });
+        }
+
+        if (estadoSeleccionSelect) {
+            let lastValidValueSeleccion = estadoSeleccionSelect.value;
+
+            estadoSeleccionSelect.addEventListener('change', function () {
+                if (this.value === 'Aplica') {
+                    // VALIDACIÓN: Verificar campos obligatorios de la pestaña Selección
+                    const tabSeleccion = document.getElementById('tabs-seleccion');
+                    const requiredFields = tabSeleccion.querySelectorAll('[required]');
+                    let isTabValid = true;
+
+                    requiredFields.forEach(field => {
+                        if (!field.checkValidity()) {
+                            isTabValid = false;
+                            field.reportValidity();
+                        }
+                    });
+
+                    if (!isTabValid) {
+                        this.value = lastValidValueSeleccion; // Revertir
+                        return;
+                    }
+
+                    const confirmModal = new bootstrap.Modal(document.getElementById('modal-confirm-contratacion'));
+                    confirmModal.show();
+
+                    document.getElementById('btn-confirm-contratacion').onclick = function () {
+                        document.getElementById('active_tab').value = 'tabs-contratacion';
+                        confirmModal.hide();
+
+                        // Habilitar campos manualmente antes de submit()
+                        form.querySelectorAll('[disabled]').forEach(field => {
+                            field.disabled = false;
+                        });
+
+                        form.submit();
+                    };
+
+                    document.getElementById('modal-confirm-contratacion').addEventListener('hidden.bs.modal', function () {
+                        if (estadoSeleccionSelect.value === 'Aplica' && !estadoSeleccionSelect.disabled) {
+                            estadoSeleccionSelect.value = lastValidValueSeleccion;
+                            updateTabsVisibility();
+                        }
+                    }, { once: true });
+                } else {
+                    lastValidValueSeleccion = this.value;
+                    updateTabsVisibility();
+                }
+            });
+        }
+
+        function updateTabsVisibility() {
+            // Lógica para pestaña Selección
+            if (estadoAtraccionSelect && estadoAtraccionSelect.value === 'Aplica') {
+                navItemSeleccion.classList.remove('disabled-tab');
+            } else {
+                navItemSeleccion.classList.add('disabled-tab');
+            }
+
+            // Lógica para pestaña Contratación
+            if (estadoAtraccionSelect && estadoAtraccionSelect.value === 'Aplica' &&
+                estadoSeleccionSelect && estadoSeleccionSelect.value === 'Aplica') {
+                navItemContratacion.classList.remove('disabled-tab');
+            } else {
+                navItemContratacion.classList.add('disabled-tab');
+            }
+        }
+        updateTabsVisibility();
+
+        // Lógica para Curso de Manipulación de Alimentos
+        const chkCursoManipulacion = document.getElementById('curso_manipulacion_alimentos');
+        const inputFechaManipulacion = document.getElementById('fecha_curso_manipulacion');
+        const divFechaManipulacion = document.getElementById('div_fecha_manipulacion');
+
+        if (chkCursoManipulacion && inputFechaManipulacion && divFechaManipulacion) {
+            chkCursoManipulacion.addEventListener('change', function () {
+                if (this.checked) {
+                    divFechaManipulacion.style.display = 'block';
+                    inputFechaManipulacion.disabled = false;
+                    inputFechaManipulacion.required = true;
+                } else {
+                    divFechaManipulacion.style.display = 'none';
+                    inputFechaManipulacion.disabled = true;
+                    inputFechaManipulacion.required = false;
+                    inputFechaManipulacion.value = '';
+                }
+            });
+        }
+
+        // Lógica para Detalle de Vacunas
+        const selectTieneVacunas = document.getElementById('tiene_vacunas_select');
+        const divCualesVacunas = document.getElementById('div_cuales_vacunas');
+        const inputVacunasDetalle = document.getElementById('vacunas_detalle');
+
+        if (selectTieneVacunas && divCualesVacunas && inputVacunasDetalle) {
+            selectTieneVacunas.addEventListener('change', function () {
+                if (this.value === 'Si') {
+                    divCualesVacunas.style.display = 'block';
+                    inputVacunasDetalle.required = true;
+                } else {
+                    divCualesVacunas.style.display = 'none';
+                    inputVacunasDetalle.required = false;
+                    inputVacunasDetalle.value = '';
+                }
+            });
+        }
+
+        // Mantener la pestaña activa
+        const tabs = document.querySelectorAll('a[data-bs-toggle="tab"]');
+        const activeTabInput = document.getElementById('active_tab');
+
+        // Cargar pestaña de la URL si existe
+        const urlParams = new URLSearchParams(window.location.search);
+        const tabParam = urlParams.get('tab');
+        if (tabParam) {
+            const tabEl = document.querySelector(`a[href="#${tabParam}"]`);
+            if (tabEl) {
+                const bsTab = new bootstrap.Tab(tabEl);
+                bsTab.show();
+                activeTabInput.value = tabParam;
+            }
+        }
+
+        tabs.forEach(tab => {
+            tab.addEventListener('shown.bs.tab', (e) => {
+                activeTabInput.value = e.target.getAttribute('href').replace('#', '');
+            });
+        });
+
+        // Prevenir pérdida de datos: habilitar campos deshabilitados antes de enviar
+        form.addEventListener('submit', function () {
+            const disabledFields = form.querySelectorAll('[disabled]');
+            disabledFields.forEach(field => {
+                field.disabled = false;
+            });
+        });
+
+        // Validación Parcial por Pestaña para todos los botones de submit (incluyendo el de Guardar fuera del form)
+        const submitButtons = document.querySelectorAll('button[type="submit"][form="proceso-form"], #proceso-form button[type="submit"]');
+
+        submitButtons.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const currentTabId = activeTabInput.value;
+                const currentTabPane = document.getElementById(currentTabId);
+
+                // Buscar campos requeridos solo en la pestaña actual
+                const requiredFields = currentTabPane.querySelectorAll('[required]');
+                let isTabValid = true;
+
+                requiredFields.forEach(field => {
+                    if (!field.checkValidity()) {
+                        isTabValid = false;
+                        field.reportValidity();
+                    }
+                });
+
+                if (!isTabValid) {
+                    e.preventDefault(); // Detener el envío si la pestaña actual no es válida
+                } else {
+                    // Si la pestaña actual es válida, eliminamos el atributo 'required' 
+                    // de los campos en otras pestañas para que el navegador no bloquee el envío
+                    const allRequiredFields = form.querySelectorAll('[required]');
+                    allRequiredFields.forEach(field => {
+                        if (!currentTabPane.contains(field)) {
+                            field.removeAttribute('required');
+                        }
+                    });
+                }
+            });
+        });
+
+        // Auto-ocultar alerta de éxito
+        const successAlert = document.getElementById('success-alert');
+        if (successAlert) {
+            setTimeout(() => {
+                const bsAlert = new bootstrap.Alert(successAlert);
+                bsAlert.close();
+            }, 5000);
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block title %}Detalle de Vacante - Gestión SANDOR{% endblock %}
+
+{% block page_pretitle %}Gestión Humana / Vacantes{% endblock %}
+{% block page_title %}
+<i class="ti ti-briefcase me-2 text-muted" style="font-size: 1.25rem;"></i>
+Detalle de Vacante #{{ vacante.id }}
+{% endblock %}
+
+{% block page_actions %}
+<a href="/gestion_humana/vacantes" class="btn btn-secondary">
+    <i class="ti ti-arrow-left me-2"></i>
+    Volver
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="row row-cards">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header pt-3 pb-3">
+                <h3 class="card-title">Información Principal</h3>
+                <div class="card-actions">
+                    {% if vacante.estado_vacante %}
+                    <span class="badge bg-green text-white"><i class="ti ti-check me-1"></i> Estado: Activa</span>
+                    {% else %}
+                    <span class="badge bg-red text-white"><i class="ti ti-x me-1"></i> Estado: Inactiva</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <!-- Columna 1 -->
+                    <div class="col-md-6 mb-4">
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Nombre de la Vacante</label>
+                            <div class="form-control-plaintext fs-3 fw-bold">{{ vacante.nombre_vacante or 'Sin Nombre
+                                Registrado' }}</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label text-muted">ID Requisición Asociada</label>
+                            <div class="form-control-plaintext">
+                                {% if vacante.id_req_personal %}
+                                <a href="/gestion_humana/requisiciones/editar/{{ vacante.id_req_personal }}"
+                                    class="badge bg-blue-lt fs-4">
+                                    #{{ vacante.id_req_personal }}
+                                </a>
+                                {% else %}
+                                <span class="text-muted">Ninguna</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Cantidad Requerida (Sg. Requisición)</label>
+                            <div class="form-control-plaintext fs-4">
+                                {% if vacante.requisicion %}
+                                <span class="badge bg-purple-lt">{{ vacante.requisicion.cantidad_requerida }}</span>
+                                {% else %}
+                                <span class="text-muted">No disponible</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Columna 2 -->
+                    <div class="col-md-6 mb-4">
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Fecha Límite</label>
+                            <div class="form-control-plaintext fs-4">
+                                {% if vacante.fecha_limite %}
+                                <i class="ti ti-calendar-event text-muted me-1"></i> {{
+                                vacante.fecha_limite.strftime('%Y-%m-%d') }}
+                                {% else %}
+                                <span class="text-muted">No definida</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Estado Inicio de Contrato</label>
+                            <div class="form-control-plaintext fs-4">
+                                {% if vacante.inicio_contrato %}
+                                <span class="text-success"><i class="ti ti-check me-1"></i> Sí, iniciado</span>
+                                {% else %}
+                                <span class="text-danger"><i class="ti ti-x me-1"></i> No iniciado</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {% if vacante.requisicion %}
+                <div class="hr-text">Detalles Extraídos de la Requisición</div>
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label text-muted">Salario Base</label>
+                        <div class="form-control-plaintext">{{ "$ {:,}".format(vacante.requisicion.salario).replace(",",
+                            ".") if vacante.requisicion.salario else 'N/A' }}</div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label text-muted">Tipo de Contrato</label>
+                        <div class="form-control-plaintext">{{ vacante.requisicion.tipo_contrato or 'N/A' }}</div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label text-muted">Observaciones</label>
+                        <div class="form-control-plaintext">{{ vacante.requisicion.observacion or 'Ninguna' }}</div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tabla Anidada: Candidatos en Proceso para esta Vacante -->
+<div class="row row-cards mt-3">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header border-0 d-flex justify-content-between align-items-center pt-3 pb-3">
+                <h3 class="card-title">Candidatos en Proceso</h3>
+                <a href="/gestion_humana/procesos/nuevo?vacante={{ vacante.id }}" class="btn btn-primary btn-sm">
+                    <i class="ti ti-plus me-1"></i> Añadir Candidato
+                </a>
+            </div>
+            <div class="table-responsive">
+                <table class="table card-table table-vcenter text-nowrap datatable">
+                    <thead>
+                        <tr>
+                            <th class="w-1 text-center">ID Proceso</th>
+                            <th>Candidato</th>
+                            <th class="text-center">Atracción</th>
+                            <th class="text-center">Selección</th>
+                            <th class="text-center">Contratación</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if procesos %}
+                        {% for proceso in procesos %}
+                        <tr>
+                            <td class="text-center"><span class="text-muted">{{ proceso.id }}</span></td>
+                            <td>
+                                <div class="font-weight-medium">{{ proceso.candidato.first_name if proceso.candidato
+                                    else
+                                    '-' }} {{ proceso.candidato.last_name if proceso.candidato else '-' }}</div>
+                            </td>
+                            <td class="text-center text-muted">{{ proceso.estado_atraccion or '-' }}</td>
+                            <td class="text-center text-muted">{{ proceso.estado_seleccion or '-' }}</td>
+                            <td class="text-center">
+                                {% if proceso.estado_proceso == 'Completado' or proceso.estado_proceso == 'Contratado'
+                                %}
+                                <span class="badge bg-green">Contratado</span>
+                                {% elif proceso.estado_proceso == 'Rechazado' %}
+                                <span class="badge bg-red">Rechazado</span>
+                                {% else %}
+                                <span class="badge bg-azure-lt">{{ proceso.estado_proceso or 'En Curso' }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <a href="/gestion_humana/procesos/editar/{{ proceso.id }}"
+                                    class="btn btn-icon btn-ghost-secondary btn-sm" title="Ir al Proceso">
+                                    <i class="ti ti-external-link"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">No hay candidatos en proceso para esta
+                                vacante actualmente.</td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
